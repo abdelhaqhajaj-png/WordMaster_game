@@ -1,0 +1,4650 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1c0d05" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <title>Word Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Cairo:wght@500;700;900&family=Figtree:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #1c0d05;
+        --card: rgba(211, 188, 165, 0.08);
+        --card2: rgba(211, 188, 165, 0.15);
+        --line: rgba(211, 188, 165, 0.2);
+        --fg: #f6ece1;
+        --muted: #b99f87;
+        --p1: #d3bca5;
+        --p2: #ab653d;
+        --acc: #d3bca5;
+        --gold: #e8cfae;
+        --bad: #e2563f;
+        --turn: var(--p1);
+        --f-display:
+          "Big Shoulders Display", "Cairo", "Arial Narrow", "Helvetica Neue",
+          sans-serif;
+        --f-body:
+          "Figtree", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --f-mono:
+          "IBM Plex Mono", "Cairo", ui-monospace, Menlo, Consolas, monospace;
+        --st: env(safe-area-inset-top, 0px);
+        --sb: env(safe-area-inset-bottom, 0px);
+        --sl: env(safe-area-inset-left, 0px);
+        --sr: env(safe-area-inset-right, 0px);
+        --tw: clamp(34px, 11.4vw, 54px);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      body {
+        background:
+          url("mmaster.jpg") 0 0/180px 180px repeat,
+          radial-gradient(
+            720px 520px at 88% -8%,
+            rgba(126, 54, 21, 0.6),
+            transparent 62%
+          ),
+          radial-gradient(
+            640px 480px at -5% 108%,
+            rgba(171, 101, 61, 0.28),
+            transparent 62%
+          ),
+          radial-gradient(
+            520px 320px at 50% 52%,
+            rgba(218, 164, 128, 0.07),
+            transparent 70%
+          ),
+          var(--bg);
+        color: var(--fg);
+        font: 16px/1.45 var(--f-body);
+        -webkit-text-size-adjust: 100%;
+        touch-action: manipulation;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      :focus-visible {
+        outline: 3px solid var(--turn);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .app {
+        position: fixed;
+        inset: 0;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .screen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: calc(var(--st) + 14px) calc(var(--sr) + 16px) 0
+          calc(var(--sl) + 16px);
+      }
+      .scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding-bottom: 16px;
+        scrollbar-width: none;
+      }
+      .scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .eyebrow {
+        font: 500 11px/1 var(--f-mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .mono {
+        font-family: var(--f-mono);
+        font-weight: 500;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--pc, var(--muted));
+        flex: none;
+      }
+
+      /* ---------- flap tiles ---------- */
+      .tile,
+      .t {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 3/4;
+        border: 0;
+        padding: 0;
+        border-radius: 12px;
+        background: linear-gradient(
+          180deg,
+          #fff 0,
+          #f1e5d8 49.3%,
+          #c2a68d 50%,
+          #ead9c7 100%
+        );
+        color: #2a1307;
+        font-family: var(--f-display);
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 1;
+        font-style: normal;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.8),
+          0 5px 0 #140902,
+          0 14px 22px rgba(0, 0, 0, 0.5);
+      }
+      .tile::after,
+      .t::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 2px;
+        background: rgba(32, 22, 16, 0.38);
+        transform: translateY(-1px);
+      }
+      .tile .l {
+        position: relative;
+        z-index: 1;
+        transform: translateY(0.02em);
+      }
+
+      /* ---------- menu ---------- */
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 4px;
+      }
+      .logo {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin: 0;
+      }
+      .logo-row {
+        display: flex;
+        gap: 6px;
+      }
+      .t {
+        width: var(--tw);
+        font-size: calc(var(--tw) * 1.02);
+        border-radius: 10px;
+      }
+      .logo-row:nth-child(2) .t {
+        background: linear-gradient(
+          180deg,
+          #f6e6cf 0,
+          #e8cfae 49.3%,
+          #7e3615 50%,
+          #c98a52 100%
+        );
+        color: #2a1a00;
+      }
+      .logo-row .t {
+        background: linear-gradient(180deg, #c07a4c 0, #ab653d 49.3%, #8f5230 50%, #ab653d 100%);
+        color: #f6e6cf;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.25),
+          0 5px 0 #5a250e,
+          0 14px 22px rgba(0, 0, 0, 0.5);
+      }
+      .logo-row:nth-child(2) .t {
+        background: linear-gradient(180deg, #944520 0, #7e3615 49.3%, #662c10 50%, #7e3615 100%);
+        color: #f6e6cf;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          0 5px 0 #3d1807,
+          0 14px 22px rgba(0, 0, 0, 0.5);
+      }
+      .logo-row .t::after {
+        background: rgba(20, 9, 2, 0.45);
+      }
+      .tag {
+        font-size: 16px;
+        color: var(--muted);
+      }
+      .demo {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .demochips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font: 500 18px/1 var(--f-mono);
+        text-transform: uppercase;
+      }
+      .demo .arr {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .chip {
+        display: inline-flex;
+        font-family: var(--f-mono);
+        font-weight: 500;
+        text-transform: uppercase;
+        padding: 7px 10px;
+        border-radius: 9px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        line-height: 1;
+        letter-spacing: 0.04em;
+      }
+      .chip[data-p="0"] {
+        border-color: color-mix(in srgb, var(--p1) 70%, transparent);
+      }
+      .chip[data-p="1"] {
+        border-color: color-mix(in srgb, var(--p2) 70%, transparent);
+      }
+      .chip[data-p="s"] {
+        border-color: color-mix(in srgb, var(--acc) 70%, transparent);
+      }
+      .chip .sw {
+        color: var(--pc);
+      }
+      .demo-note {
+        font: 400 13px/1.4 var(--f-body);
+        color: var(--muted);
+      }
+      .sec {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .sec > .eyebrow {
+        padding-left: 2px;
+      }
+      .seg {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 10px 8px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        min-height: 46px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .seg button small {
+        font: 500 11px/1 var(--f-mono);
+        letter-spacing: 0.04em;
+        opacity: 0.8;
+      }
+      .seg button[aria-checked="true"] {
+        background: var(--fg);
+        color: #2a1307;
+      }
+      .seg.big button {
+        min-height: 60px;
+        font-size: 18px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .menu.solo .fields {
+        grid-template-columns: 1fr;
+      }
+      .menu.solo .p2field {
+        display: none;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+      }
+      .lab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font: 500 11px/1 var(--f-mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .field input {
+        width: 100%;
+        min-width: 0;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 0 14px;
+        height: 50px;
+        font: 700 17px/1 var(--f-body);
+        color: var(--fg);
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .field input:focus {
+        outline: none;
+        border-color: var(--pc, var(--fg));
+      }
+      .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .row b {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .row small {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.3;
+        margin-top: 2px;
+      }
+      .switch {
+        flex: none;
+        width: 54px;
+        height: 32px;
+        border-radius: 16px;
+        border: 0;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.16);
+        position: relative;
+        transition: background 0.2s;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      }
+      .switch[aria-checked="true"] {
+        background: var(--acc);
+      }
+      .switch[aria-checked="true"]::after {
+        transform: translateX(22px);
+      }
+      .timer-ico {
+        display: inline-flex;
+        color: var(--p1, #d3bca5);
+      }
+      .seg.tiny {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .seg.tiny button {
+        min-height: 34px !important;
+        padding: 4px 2px !important;
+        font-size: 13px !important;
+      }
+      .music-panel .music-volume {
+        display: none !important;
+      }
+      #mixPop {
+        position: fixed;
+        top: calc(var(--st) + 70px);
+        right: 16px;
+        width: min(320px, calc(100vw - 32px));
+        z-index: 60;
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(28, 13, 5, 0.97);
+        border: 1px solid var(--line);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      }
+      #mixPop[hidden] {
+        display: none;
+      }
+      .mixer {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .mixer output {
+        font-size: 14px !important;
+        font-family: var(--f-mono);
+      }
+      .mixer .slider-head {
+        margin-bottom: 8px;
+      }
+      .timer-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: opacity 0.2s;
+      }
+      .panel.off .timer-body {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      .slider-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      .slider-head output {
+        font: 900 34px/1 var(--f-display);
+        letter-spacing: 0.02em;
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 32px;
+        background: transparent;
+        margin: 0;
+        --pct: 35%;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--acc) var(--pct),
+          rgba(255, 255, 255, 0.14) var(--pct)
+        );
+      }
+      input[type="range"]::-moz-range-track {
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+      input[type="range"]::-moz-range-progress {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--acc);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 28px;
+        height: 28px;
+        margin-top: -10px;
+        border-radius: 50%;
+        background: #fff;
+        border: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #fff;
+        border: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      }
+      .presets {
+        display: flex;
+        gap: 8px;
+      }
+      .presets button {
+        flex: 1;
+        padding: 10px 6px;
+        border-radius: 12px;
+        background: transparent;
+        border: 1px solid var(--line);
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--muted);
+        min-height: 44px;
+      }
+      .presets button[aria-pressed="true"] {
+        border-color: var(--acc);
+        color: var(--acc);
+        background: color-mix(in srgb, var(--acc) 10%, transparent);
+      }
+      .preview {
+        font: 500 12px/1.4 var(--f-mono);
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+      .how {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .how summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--fg);
+        padding: 6px 0;
+        list-style: none;
+      }
+      .how summary::-webkit-details-marker {
+        display: none;
+      }
+      .how summary::after {
+        content: "+";
+        float: right;
+        color: var(--muted);
+      }
+      .how[open] summary::after {
+        content: "–";
+      }
+      .how ol {
+        margin: 8px 0 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 8px;
+      }
+      .dock {
+        padding: 12px 0 calc(var(--sb) + 12px);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: linear-gradient(180deg, transparent, var(--bg) 35%);
+      }
+      .go {
+        width: 100%;
+        height: 60px;
+        border: 0;
+        border-radius: 18px;
+        background: linear-gradient(135deg, var(--acc), #ab653d);
+        color: #140902;
+        font: 900 30px/1 var(--f-display);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        box-shadow:
+          0 5px 0 #7e3615,
+          0 14px 28px rgba(210, 157, 122, 0.18);
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+      }
+      .go:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #7e3615;
+      }
+      .series {
+        font: 500 12px/1.4 var(--f-mono);
+        color: var(--muted);
+        text-align: center;
+        min-height: 1em;
+      }
+
+      /* language button + sheet */
+      .langbtn,
+      .litem {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 11px 14px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        text-align: left;
+        min-height: 64px;
+        width: 100%;
+      }
+      .langbtn:active,
+      .litem:active {
+        background: var(--card2);
+      }
+      .lcode {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(180deg, #fff, #d3bca5);
+        color: #2a1307;
+        font: 900 20px/1 var(--f-display);
+        letter-spacing: 0.04em;
+      }
+      .lname {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+      }
+      .lname b {
+        font-size: 18px;
+        line-height: 1.25;
+      }
+      .lname small {
+        color: var(--muted);
+        font: 500 12px/1.3 var(--f-mono);
+      }
+      .chev {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        color: var(--muted);
+      }
+      .lcheck {
+        flex: none;
+        width: 24px;
+        text-align: center;
+        color: var(--acc);
+        font-weight: 800;
+        font-size: 20px;
+      }
+      .litem[aria-checked="true"] {
+        border-color: var(--acc);
+        background: color-mix(in srgb, var(--acc) 10%, var(--card));
+      }
+      .sheet {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        align-items: flex-end;
+      }
+      .sheet-bg {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 10, 6, 0.68);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+      .sheet-card {
+        position: relative;
+        width: 100%;
+        max-height: 86%;
+        overflow: auto;
+        border-radius: 26px 26px 0 0;
+        background: #2a1509;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        padding: 10px 16px calc(var(--sb) + 18px);
+        animation: rise 0.22s ease-out;
+      }
+      @keyframes rise {
+        from {
+          transform: translateY(40px);
+          opacity: 0;
+        }
+      }
+      .grab {
+        width: 42px;
+        height: 5px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.22);
+        margin: 4px auto 14px;
+      }
+      .sheet h3 {
+        font: 900 30px/1 var(--f-display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .sheet .sub {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+      .langlist {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      /* ---------- game ---------- */
+      .game {
+        gap: 10px;
+        padding-bottom: calc(var(--sb) + 8px);
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 44px;
+      }
+      .icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .icon svg {
+        width: 22px;
+        height: 22px;
+      }
+      .icon:disabled {
+        opacity: 0.35;
+      }
+      .players {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .players.solo {
+        grid-template-columns: 1fr;
+      }
+      #card0 {
+        --pc: var(--p1);
+      }
+      #card1 {
+        --pc: var(--p2);
+      }
+      .players.solo #card0 {
+        --pc: var(--acc);
+      }
+      .pcard {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 11px 13px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        min-width: 0;
+        transition:
+          background 0.2s,
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .phead {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .pname {
+        flex: 1;
+        min-width: 0;
+        font-weight: 700;
+        font-size: 15px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .pwords {
+        font: 500 12px/1 var(--f-mono);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .pwords b {
+        color: var(--fg);
+        font-weight: 500;
+      }
+      .ptime {
+        font: 500 32px/1.05 var(--f-mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      .pstat {
+        font: 500 11px/1 var(--f-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .pcard.on {
+        border-color: var(--pc);
+        background: color-mix(in srgb, var(--pc) 13%, var(--card));
+        box-shadow: 0 0 28px color-mix(in srgb, var(--pc) 22%, transparent);
+      }
+      .pcard.on .ptime {
+        color: var(--fg);
+      }
+      .pcard.low.on .ptime {
+        color: var(--bad);
+      }
+      .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.09);
+        overflow: hidden;
+        flex: none;
+      }
+      .bar b {
+        display: block;
+        height: 100%;
+        background: var(--turn);
+        transform-origin: left;
+        transform: scaleX(1);
+      }
+      .bar.low b {
+        background: var(--bad);
+      }
+      .stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .board {
+        width: 100%;
+        max-width: 400px;
+        display: grid;
+        grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+        gap: 10px;
+        container-type: inline-size;
+      }
+      .board .tile {
+        font-size: calc(100cqw / var(--n, 4) * 1.02);
+      }
+      .board[dir="rtl"] .tile {
+        font-size: calc(100cqw / var(--n, 4) * 0.82);
+      }
+      .tile .idx {
+        position: absolute;
+        z-index: 1;
+        right: 8px;
+        bottom: 6px;
+        font: 500 11px/1 var(--f-mono);
+        color: rgba(32, 22, 16, 0.4);
+      }
+      .tile.sel {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.8),
+          0 5px 0 #140902,
+          0 0 0 3px var(--turn),
+          0 0 30px color-mix(in srgb, var(--turn) 55%, transparent);
+      }
+      .tile.sel .l {
+        opacity: 0.2;
+      }
+      .tile.sel::before {
+        content: "";
+        position: absolute;
+        z-index: 2;
+        left: 22%;
+        right: 22%;
+        bottom: 24%;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--turn);
+        animation: blink 1s steps(2, jump-none) infinite;
+      }
+      .tile.bad {
+        animation: shake 0.32s;
+        color: var(--bad);
+      }
+      .tile.flip {
+        animation: flip 0.3s;
+      }
+      @keyframes flip {
+        0% {
+          transform: scaleY(1);
+        }
+        50% {
+          transform: scaleY(0.06);
+        }
+        100% {
+          transform: scaleY(1);
+        }
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-7px);
+        }
+        75% {
+          transform: translateX(7px);
+        }
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .count {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font: 900 clamp(90px, 30vw, 170px)/1 var(--f-display);
+        text-transform: uppercase;
+        background: rgba(30, 20, 14, 0.62);
+        border-radius: 20px;
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+      }
+      .toast {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translate(-50%, -6px);
+        opacity: 0;
+        pointer-events: none;
+        background: var(--fg);
+        color: #2a1307;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 9px 15px;
+        border-radius: 999px;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition:
+          opacity 0.15s,
+          transform 0.15s;
+        z-index: 3;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .hint {
+        text-align: center;
+        font-weight: 600;
+        font-size: 15px;
+        min-height: 1.5em;
+        color: var(--muted);
+      }
+      .hint b {
+        color: var(--turn);
+      }
+      .chain {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        min-height: 36px;
+        scrollbar-width: none;
+        flex: none;
+      }
+      .chain::-webkit-scrollbar {
+        display: none;
+      }
+      .chain .chip {
+        flex: none;
+        font-size: 13px;
+        padding: 6px 9px;
+      }
+      .kb {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        flex: none;
+      }
+      .kb .krow {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+      }
+      .kb .krow.dense {
+        gap: 4px;
+      }
+      .key {
+        flex: 1;
+        max-width: 46px;
+        height: clamp(44px, 6.8dvh, 56px);
+        border: 0;
+        border-radius: 10px;
+        background: var(--card2);
+        font: 700 19px/1 var(--f-body);
+        text-transform: uppercase;
+        padding: 0;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+        transition: transform 0.05s;
+      }
+      .key:active {
+        background: var(--turn);
+        color: #140902;
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+      .kb.idle .key {
+        opacity: 0.5;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        background: rgba(30, 20, 14, 0.95);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        text-align: center;
+      }
+      .overlay h2 {
+        font: 900 64px/1 var(--f-display);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 16px;
+        padding: 0 22px;
+        height: 54px;
+        font-weight: 700;
+        font-size: 16px;
+        width: 100%;
+        max-width: 300px;
+      }
+      .btn.main {
+        background: var(--fg);
+        color: #2a1307;
+        border-color: var(--fg);
+      }
+      .btn.danger {
+        color: var(--bad);
+      }
+
+      /* ---------- result ---------- */
+      .result .scroll {
+        padding-top: 6px;
+      }
+      .result h2 {
+        font: 900 clamp(52px, 16vw, 84px)/0.95 var(--f-display);
+        text-transform: uppercase;
+        text-wrap: balance;
+      }
+      #resWhy {
+        font-size: 17px;
+        color: var(--muted);
+      }
+      #resWhy b {
+        color: var(--fg);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .stat {
+        padding: 13px;
+        border-radius: 18px;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .stat.win {
+        border-color: var(--pc);
+        box-shadow: 0 0 28px color-mix(in srgb, var(--pc) 20%, transparent);
+      }
+      .stat .n {
+        font: 900 48px/1 var(--f-display);
+      }
+      .stat .who {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 700;
+        min-width: 0;
+      }
+      .stat .who span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .stat .u {
+        font: 500 11px/1 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      .block {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 0 calc(var(--sb) + 12px);
+        align-items: center;
+      }
+      .actions .btn {
+        max-width: none;
+      }
+
+      @media (max-height: 700px) {
+        .board {
+          max-width: 300px;
+        }
+        .ptime {
+          font-size: 26px;
+        }
+        .top {
+          min-height: 40px;
+        }
+        .icon {
+          width: 40px;
+          height: 40px;
+        }
+      }
+      @media (min-width: 521px) {
+        .app {
+          border-left: 1px solid var(--line);
+          border-right: 1px solid var(--line);
+          background: rgba(30, 20, 14, 0.5);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tile.flip,
+        .tile.bad,
+        .tile.sel::before,
+        .sheet-card {
+          animation: none;
+        }
+        .go,
+        .key,
+        .switch::after {
+          transition: none;
+        }
+      }
+
+      /* Premium menu redesign — gameplay logic unchanged */
+      body {
+        background:
+          linear-gradient(180deg, rgba(23, 15, 10, 0.52), rgba(23, 15, 10, 0.88)),
+          url("mmaster.jpg") center center / cover no-repeat fixed,
+          #1c0d05;
+      }
+      .app {
+        isolation: isolate;
+      }
+      .app::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at 50% 0%,
+          rgba(219, 166, 131, 0.23),
+          transparent 60%
+        );
+        z-index: -1;
+      }
+      .menu {
+        padding-top: calc(var(--st) + 22px);
+      }
+      .menu .scroll {
+        gap: 20px;
+        padding: 4px 4px 26px;
+      }
+      .menu .brand {
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+        padding: 22px 12px 18px;
+        border-radius: 26px;
+        background: linear-gradient(
+          150deg,
+          rgba(64, 46, 34, 0.83),
+          rgba(39, 28, 21, 0.58)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.24);
+        backdrop-filter: blur(16px);
+      }
+      .menu .logo {
+        align-items: center;
+        filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+      }
+      .menu .logo-row {
+        justify-content: center;
+        gap: 5px;
+      }
+      .menu .tag {
+        color: #d3bca5;
+        font-size: 14px;
+        letter-spacing: 0.025em;
+      }
+      .menu .eyebrow {
+        color: #d3bca5;
+        font-weight: 700;
+      }
+      .menu .demo,
+      .menu .panel,
+      .menu .langbtn,
+      .menu .seg,
+      .menu .field input {
+        background: rgba(42, 31, 23, 0.78);
+        border: 1px solid rgba(244, 227, 216, 0.17);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+        backdrop-filter: blur(14px);
+      }
+      .menu .demo {
+        padding: 17px;
+        border-radius: 20px;
+      }
+      .menu .panel {
+        border-radius: 22px;
+        padding: 19px;
+      }
+      .menu .seg {
+        padding: 5px;
+        border-radius: 17px;
+      }
+      .menu .seg button {
+        transition:
+          background 0.2s,
+          transform 0.2s,
+          color 0.2s;
+      }
+      .menu .seg button[aria-checked="true"] {
+        background: linear-gradient(135deg, #d3bca5, #ab653d);
+        color: #2a1307;
+        box-shadow: 0 6px 20px rgba(204, 158, 128, 0.18);
+      }
+      .menu .seg button:active,
+      .menu .presets button:active {
+        transform: scale(0.97);
+      }
+      .menu .langbtn {
+        border-radius: 18px;
+        min-height: 72px;
+      }
+      .menu .lcode {
+        background: linear-gradient(135deg, #d3bca5, #ab653d);
+      }
+      .menu .field input {
+        height: 54px;
+      }
+      .menu .presets button {
+        background: rgba(49, 35, 26, 0.82);
+        border-color: rgba(244, 227, 216, 0.2);
+        color: #ead9c7;
+      }
+      .menu .presets button[aria-pressed="true"] {
+        background: rgba(217, 175, 147, 0.17);
+      }
+      .menu .dock {
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          rgba(26, 18, 12, 0.94) 34%
+        );
+        padding: 16px 4px calc(var(--sb) + 16px);
+      }
+      .menu .go {
+        height: 66px;
+        border-radius: 18px;
+        background: linear-gradient(110deg, #d3bca5, #ab653d);
+        box-shadow:
+          0 5px 0 #7e3615,
+          0 18px 36px rgba(179, 128, 94, 0.25);
+        letter-spacing: 0.11em;
+      }
+      .menu .how {
+        background: rgba(42, 31, 23, 0.65);
+        border: 1px solid rgba(244, 227, 216, 0.14);
+        border-radius: 16px;
+        padding: 10px 15px;
+      }
+      @media (min-width: 521px) {
+        .app {
+          background: rgba(25, 17, 12, 0.3);
+          box-shadow: 0 0 100px rgba(0, 0, 0, 0.45);
+        }
+      }
+      @media (max-width: 360px) {
+        .menu .brand {
+          padding: 15px 8px;
+        }
+        .menu .scroll {
+          gap: 15px;
+        }
+      }
+
+      /* Expanded word lengths and music settings */
+      [data-key="len"] {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      [data-key="len"] button {
+        min-height: 48px;
+      }
+      [data-key="len"] button:disabled {
+        opacity: 0.28;
+        cursor: not-allowed;
+      }
+      .music-volume {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .music-volume input {
+        width: 100%;
+      }
+      .music-panel {
+        gap: 12px;
+      }
+      /* Keep the music controls anchored correctly on narrow screens. */
+      .music-panel > .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .music-panel > .row > div {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .music-panel #musicSw {
+        flex: 0 0 54px;
+        margin-left: auto;
+        align-self: center;
+      }
+      .music-volume {
+        width: 100%;
+        min-width: 0;
+      }
+      .music-volume input[type="range"] {
+        display: block;
+        width: 100%;
+        margin: 6px 0;
+        flex: none;
+        cursor: pointer;
+        --pct: 35%;
+      }
+      .music-volume-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .music-volume-head output {
+        color: var(--fg);
+        font: 700 13px/1 var(--f-mono);
+      }
+      .music-volume-head svg {
+        width: 19px;
+        height: 19px;
+        flex: none;
+      }
+      .music-volume-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Settings: tucked away in a dedicated accessible dialog */
+      .settings-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: -6px;
+      }
+      .settings-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 13px;
+        border-radius: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(38, 27, 20, 0.8);
+        color: var(--fg);
+        font-weight: 700;
+        font-size: 13px;
+        backdrop-filter: blur(12px);
+      }
+      .settings-trigger svg {
+        width: 19px;
+        height: 19px;
+      }
+      .settings-trigger:hover,
+      .settings-close:hover {
+        background: rgba(178, 138, 112, 0.3);
+      }
+      .settings-modal {
+        position: absolute;
+        inset: 0;
+        z-index: 45;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .settings-backdrop {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        border-radius: 0;
+        background: rgba(17, 10, 6, 0.78);
+        backdrop-filter: blur(9px);
+      }
+      .settings-window {
+        position: relative;
+        width: 100%;
+        max-width: 440px;
+        max-height: calc(100dvh - 60px);
+        overflow-y: auto;
+        border: 1px solid rgba(240, 219, 205, 0.24);
+        border-radius: 24px;
+        padding: 22px;
+        background: linear-gradient(145deg, #3a1d0c, #241208 75%);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .settings-window-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .settings-window-head h2 {
+        font: 900 34px/1.1 var(--f-display);
+        margin-top: 8px;
+        text-transform: uppercase;
+      }
+      .settings-close {
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 12px;
+        font-size: 18px;
+      }
+      .settings-window .music-panel {
+        background: rgba(255, 255, 255, 0.045);
+      }
+      .settings-help {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- ================= MENU ================= -->
+      <section id="menu" class="screen menu">
+        <div class="scroll">
+          <div class="settings-toolbar">
+            <button
+              type="button"
+              id="settingsOpen"
+              class="settings-trigger"
+              aria-label="Open settings"
+              aria-haspopup="dialog"
+              aria-controls="settingsDialog"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.86 1.86-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1 .99V20h-6v-.61a1.7 1.7 0 0 0-1-.99 1.7 1.7 0 0 0-1.88.34l-.06.06-1.86-1.86.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.99-1H3v-4h.61a1.7 1.7 0 0 0 .99-1 1.7 1.7 0 0 0-.34-1.88L4.2 7.06 6.06 5.2l.06.06A1.7 1.7 0 0 0 8 5.6a1.7 1.7 0 0 0 1-.99V4h6v.61a1.7 1.7 0 0 0 1 .99 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.86 1.86-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 .99 1H21v4h-.61a1.7 1.7 0 0 0-.99 1Z"
+                />
+              </svg>
+              <span>Settings</span>
+            </button>
+          </div>
+          <header class="brand">
+            <h1 class="logo" aria-label="Word Master">
+              <span class="logo-row" aria-hidden="true"
+                ><i class="t">W</i><i class="t">O</i><i class="t">R</i
+                ><i class="t">D</i></span
+              >
+              <span class="logo-row" aria-hidden="true"
+                ><i class="t">M</i><i class="t">A</i><i class="t">S</i
+                ><i class="t">T</i><i class="t">E</i><i class="t">R</i></span
+              >
+            </h1>
+            <p class="tag">Change one letter. Master every word.</p>
+          </header>
+
+          <div class="demo" id="demo">
+            <div class="demochips" id="demoChips"></div>
+            <p class="demo-note">
+              Each word must be real and can only be used once.
+            </p>
+          </div>
+
+          <div class="sec">
+            <p class="eyebrow">Mode</p>
+            <div
+              class="seg big"
+              data-key="mode"
+              role="radiogroup"
+              aria-label="Mode"
+            >
+              <button type="button" role="radio" data-v="solo">
+                <span>Solo</span><small>Beat your best</small>
+              </button>
+              <button type="button" role="radio" data-v="duo">
+                <span>Duo</span><small>Pass &amp; play</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="sec">
+            <p class="eyebrow">Language</p>
+            <button
+              type="button"
+              class="langbtn"
+              id="langBtn"
+              aria-haspopup="dialog"
+            >
+              <span class="lcode" id="langCode">EN</span>
+              <span class="lname"
+                ><b id="langName">English</b
+                ><small id="langSub">English · tap to change</small></span
+              >
+              <svg
+                class="chev"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="fields">
+            <label class="field" style="--pc: var(--p1)"
+              ><span class="lab"
+                ><i class="dot" style="--pc: var(--p1)"></i
+                ><span id="lab0">Player 1</span></span
+              ><input
+                id="name0"
+                maxlength="12"
+                autocomplete="off"
+                autocapitalize="words"
+                enterkeyhint="done"
+            /></label>
+            <label class="field p2field" style="--pc: var(--p2)"
+              ><span class="lab"
+                ><i class="dot" style="--pc: var(--p2)"></i>Player 2</span
+              ><input
+                id="name1"
+                maxlength="12"
+                autocomplete="off"
+                autocapitalize="words"
+                enterkeyhint="done"
+            /></label>
+          </div>
+
+          <div class="sec">
+            <p class="eyebrow">Quick presets</p>
+            <div class="presets" id="presets">
+              <button type="button" data-preset="relaxed">Relaxed</button>
+              <button type="button" data-preset="classic">Classic</button>
+              <button type="button" data-preset="blitz">Blitz</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec">
+              <p class="eyebrow">Word length</p>
+              <div
+                class="seg"
+                data-key="len"
+                data-num="1"
+                role="radiogroup"
+                aria-label="Word length"
+              >
+                <button type="button" role="radio" data-v="3">3 letters</button>
+                <button type="button" role="radio" data-v="4">4 letters</button>
+                <button type="button" role="radio" data-v="5">5 letters</button>
+                <button type="button" role="radio" data-v="6">6 letters</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="tpanel">
+            <div class="row">
+              <div>
+                <span class="timer-ico" role="img" aria-label="Turn timer"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6"/><path d="M12 2v3"/><circle cx="12" cy="14" r="8"/><path d="M12 14l3-3"/></svg></span><small id="tsub">Run out of time and you lose</small>
+              </div>
+              <button
+                type="button"
+                class="switch"
+                id="timerSw"
+                role="switch"
+                aria-label="Turn timer"
+              ></button>
+            </div>
+            <div class="timer-body">
+              <div class="sec">
+                <p class="eyebrow">Time per turn</p>
+                <div class="seg tiny" data-key="base" data-num="1" role="radiogroup" aria-label="Seconds per turn">
+                  <button type="button" role="radio" data-v="3">3s</button>
+                  <button type="button" role="radio" data-v="6">6s</button>
+                  <button type="button" role="radio" data-v="10">10s</button>
+                  <button type="button" role="radio" data-v="15">15s</button>
+                  <button type="button" role="radio" data-v="20">20s</button>
+                  <button type="button" role="radio" data-v="30">30s</button>
+                </div>
+              </div>
+              <div class="sec">
+                <p class="eyebrow">Speed-up each round</p>
+                <div
+                  class="seg tiny"
+                  data-key="shrink"
+                  role="radiogroup"
+                  aria-label="Speed-up"
+                >
+                  <button type="button" role="radio" data-v="off">Off</button>
+                  <button type="button" role="radio" data-v="slow">Slow</button>
+                  <button type="button" role="radio" data-v="fast">Fast</button>
+                </div>
+              </div>
+              <p class="preview" id="preview"></p>
+            </div>
+          </div>
+
+          <details class="how">
+            <summary>How to play</summary>
+            <ol>
+              <li>A word appears. In duo, players take turns.</li>
+              <li>
+                Tap one letter, then type a different letter so the word becomes
+                a new real word.
+              </li>
+              <li>A word can only be used once.</li>
+              <li>Beat the clock. In solo, go for the highest word count.</li>
+              <li>
+                On a keyboard, press 1 to 4 to pick a slot, then type the
+                letter.
+              </li>
+            </ol>
+          </details>
+        </div>
+        <div
+          id="settingsDialog"
+          class="settings-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settingsTitle"
+          hidden
+        >
+          <button
+            type="button"
+            class="settings-backdrop"
+            id="settingsBackdrop"
+            aria-label="Close settings"
+          ></button>
+          <div class="settings-window">
+            <div class="settings-window-head">
+              <div>
+                <p class="eyebrow">Preferences</p>
+                <h2 id="settingsTitle">Game settings</h2>
+              </div>
+              <button
+                type="button"
+                class="settings-close"
+                id="settingsClose"
+                aria-label="Close settings"
+              >
+                ✕
+              </button>
+            </div>
+            <div class="panel music-panel">
+              <div class="row">
+                <div>
+                  <b>♫ Background music</b
+                  ><small>Ambient arcade soundtrack</small>
+                </div>
+                <button
+                  type="button"
+                  class="switch"
+                  id="musicSw"
+                  role="switch"
+                  aria-label="Background music"
+                  aria-checked="true"
+                ></button>
+              </div>
+              <label class="music-volume">
+                <span class="music-volume-head"
+                  ><span class="music-volume-title"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                      <path d="M19 5a10 10 0 0 1 0 14" /></svg
+                    >Music volume</span
+                  ><output id="musicVolumeValue" for="musicVolume"
+                    >35%</output
+                  ></span
+                >
+                <input
+                  type="range"
+                  id="musicVolume"
+                  min="0"
+                  max="100"
+                  value="35"
+                  aria-label="Music volume"
+                />
+              </label>
+            </div>
+
+            <p class="settings-help">
+              Music preferences are saved automatically.
+            </p>
+          </div>
+        </div>
+        <footer class="dock">
+          <button type="button" id="start" class="go">Start</button>
+          <p id="seriesLine" class="series"></p>
+        </footer>
+      </section>
+
+      <!-- ================= GAME ================= -->
+      <section id="game" class="screen game" hidden>
+        <header class="top">
+          <button type="button" id="pauseBtn" class="icon" aria-label="Pause">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+            >
+              <path d="M8 5v14M16 5v14" />
+            </svg>
+          </button>
+          <span id="roundInfo" class="mono muted"></span>
+          <button
+            type="button"
+            id="soundBtn"
+            class="icon"
+            aria-label="Sound"
+            aria-pressed="true"
+          ></button>
+        </header>
+
+        <div class="players" id="players">
+          <div class="pcard" id="card0">
+            <div class="phead">
+              <i class="dot"></i><span class="pname" id="n0"></span
+              ><span class="pwords"><b id="w0">0</b> words</span>
+            </div>
+            <div class="ptime" id="t0">0.0</div>
+            <div class="pstat" id="s0"></div>
+          </div>
+          <div class="pcard" id="card1">
+            <div class="phead">
+              <i class="dot"></i><span class="pname" id="n1"></span
+              ><span class="pwords"><b id="w1">0</b> words</span>
+            </div>
+            <div class="ptime" id="t1">0.0</div>
+            <div class="pstat" id="s1"></div>
+          </div>
+        </div>
+        <div class="bar" id="barWrap"><b id="bar"></b></div>
+
+        <div class="stage">
+          <div id="board" class="board"></div>
+          <div id="count" class="count" hidden></div>
+          <div id="toast" class="toast" role="status" dir="auto"></div>
+        </div>
+        <p id="hint" class="hint" aria-live="polite"></p>
+        <div id="chain" class="chain" aria-label="Words played so far"></div>
+        <div id="kb" class="kb idle" dir="ltr"></div>
+
+        <div id="pauseOv" class="overlay" hidden>
+          <h2>Paused</h2>
+          <button type="button" id="resumeBtn" class="btn main">Resume</button>
+          <button type="button" id="giveBtn" class="btn danger">Give up</button>
+          <button type="button" id="quitBtn" class="btn">Quit to menu</button>
+        </div>
+      </section>
+
+      <!-- ================= RESULT ================= -->
+      <section id="result" class="screen result" hidden>
+        <div class="scroll">
+          <p class="eyebrow" id="resEyebrow">Game over</p>
+          <h2 id="resTitle"></h2>
+          <p id="resWhy"></p>
+          <div class="stats" id="resStats"></div>
+          <div class="block" id="resMissBlock" hidden>
+            <p class="eyebrow">Words that would have worked</p>
+            <div class="wrap" id="resMiss"></div>
+          </div>
+          <div class="block">
+            <p class="eyebrow">Word chain</p>
+            <div class="wrap" id="resChain"></div>
+          </div>
+          <p id="resSeries" class="series"></p>
+        </div>
+        <div class="actions">
+          <button type="button" id="rematchBtn" class="btn main">
+            Play again
+          </button>
+          <button type="button" id="menuBtn" class="btn">Back to menu</button>
+        </div>
+      </section>
+
+      <!-- ================= LANGUAGE SHEET ================= -->
+      <div
+        id="langSheet"
+        class="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Choose language"
+        hidden
+      >
+        <div class="sheet-bg" id="sheetBg"></div>
+        <div class="sheet-card">
+          <div class="grab"></div>
+          <h3>Choose language</h3>
+          <p class="sub">The language of the words you play with.</p>
+          <div class="langlist" id="langList" role="radiogroup"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var WORDS = {
+          3: [
+            "act",
+            "add",
+            "age",
+            "ago",
+            "aid",
+            "aim",
+            "air",
+            "all",
+            "and",
+            "ant",
+            "any",
+            "ape",
+            "arm",
+            "art",
+            "ash",
+            "ask",
+            "ate",
+            "awe",
+            "axe",
+            "bad",
+            "bag",
+            "ban",
+            "bar",
+            "bat",
+            "bay",
+            "bed",
+            "bee",
+            "beg",
+            "bet",
+            "bid",
+            "big",
+            "bin",
+            "bit",
+            "bog",
+            "bow",
+            "box",
+            "boy",
+            "bud",
+            "bug",
+            "bun",
+            "bus",
+            "but",
+            "buy",
+            "cab",
+            "cam",
+            "can",
+            "cap",
+            "car",
+            "cat",
+            "cod",
+            "cop",
+            "cot",
+            "cow",
+            "cry",
+            "cub",
+            "cup",
+            "cut",
+            "dab",
+            "dad",
+            "dam",
+            "day",
+            "den",
+            "dew",
+            "did",
+            "die",
+            "dig",
+            "dim",
+            "dip",
+            "doe",
+            "dog",
+            "dot",
+            "dry",
+            "dub",
+            "due",
+            "dug",
+            "ear",
+            "eat",
+            "egg",
+            "ego",
+            "elf",
+            "elk",
+            "elm",
+            "end",
+            "eye",
+            "fad",
+            "fan",
+            "far",
+            "fat",
+            "fax",
+            "fed",
+            "fee",
+            "few",
+            "fib",
+            "fig",
+            "fin",
+            "fir",
+            "fit",
+            "fix",
+            "fly",
+            "fog",
+            "for",
+            "fox",
+            "fry",
+            "fun",
+            "fur",
+            "gag",
+            "gap",
+            "gas",
+            "gel",
+            "gem",
+            "get",
+            "gin",
+            "got",
+            "gum",
+            "gun",
+            "gut",
+            "guy",
+            "gym",
+            "had",
+            "ham",
+            "has",
+            "hat",
+            "hay",
+            "hem",
+            "hen",
+            "her",
+            "hid",
+            "him",
+            "hip",
+            "hit",
+            "hog",
+            "hop",
+            "hot",
+            "how",
+            "hub",
+            "hue",
+            "hug",
+            "hum",
+            "hut",
+            "ice",
+            "icy",
+            "ill",
+            "ink",
+            "inn",
+            "ion",
+            "its",
+            "ivy",
+            "jab",
+            "jam",
+            "jar",
+            "jaw",
+            "jet",
+            "job",
+            "jog",
+            "jot",
+            "joy",
+            "jug",
+            "keg",
+            "key",
+            "kid",
+            "kin",
+            "kit",
+            "lab",
+            "lad",
+            "lag",
+            "lap",
+            "law",
+            "lay",
+            "led",
+            "leg",
+            "let",
+            "lid",
+            "lie",
+            "lip",
+            "lit",
+            "log",
+            "lot",
+            "low",
+            "lug",
+            "mad",
+            "man",
+            "map",
+            "mat",
+            "may",
+            "men",
+            "met",
+            "mid",
+            "mix",
+            "mob",
+            "mom",
+            "mop",
+            "mud",
+            "mug",
+            "mum",
+            "nab",
+            "nag",
+            "nap",
+            "net",
+            "new",
+            "nil",
+            "nip",
+            "nod",
+            "nor",
+            "not",
+            "now",
+            "nut",
+            "oak",
+            "oar",
+            "oat",
+            "odd",
+            "off",
+            "oil",
+            "old",
+            "one",
+            "orb",
+            "ore",
+            "our",
+            "out",
+            "owl",
+            "own",
+            "pad",
+            "pal",
+            "pan",
+            "pat",
+            "paw",
+            "pay",
+            "pea",
+            "peg",
+            "pen",
+            "pet",
+            "pie",
+            "pig",
+            "pin",
+            "pit",
+            "pod",
+            "pop",
+            "pot",
+            "pro",
+            "pub",
+            "pun",
+            "pup",
+            "put",
+            "rag",
+            "ram",
+            "ran",
+            "rap",
+            "rat",
+            "raw",
+            "ray",
+            "red",
+            "rib",
+            "rid",
+            "rig",
+            "rim",
+            "rip",
+            "rob",
+            "rod",
+            "rot",
+            "row",
+            "rub",
+            "rug",
+            "run",
+            "rye",
+            "sad",
+            "sag",
+            "sap",
+            "sat",
+            "saw",
+            "say",
+            "sea",
+            "see",
+            "set",
+            "sew",
+            "she",
+            "shy",
+            "sin",
+            "sip",
+            "sir",
+            "sit",
+            "six",
+            "ski",
+            "sky",
+            "sly",
+            "sob",
+            "sod",
+            "son",
+            "sow",
+            "soy",
+            "spa",
+            "spy",
+            "sub",
+            "sue",
+            "sum",
+            "sun",
+            "tab",
+            "tag",
+            "tan",
+            "tap",
+            "tar",
+            "tax",
+            "tea",
+            "ten",
+            "the",
+            "tie",
+            "tin",
+            "tip",
+            "toe",
+            "ton",
+            "too",
+            "top",
+            "tot",
+            "toy",
+            "try",
+            "tub",
+            "tug",
+            "two",
+            "urn",
+            "use",
+            "van",
+            "vat",
+            "vet",
+            "via",
+            "vow",
+            "wad",
+            "wag",
+            "war",
+            "was",
+            "wax",
+            "way",
+            "web",
+            "wed",
+            "wet",
+            "who",
+            "why",
+            "wig",
+            "win",
+            "wit",
+            "woe",
+            "won",
+            "wow",
+            "yak",
+            "yam",
+            "yap",
+            "yen",
+            "yes",
+            "yet",
+            "you",
+            "zap",
+            "zip",
+            "zoo",
+          ],
+          4: [
+            "able",
+            "acid",
+            "aged",
+            "also",
+            "area",
+            "army",
+            "away",
+            "baby",
+            "back",
+            "bake",
+            "bale",
+            "ball",
+            "band",
+            "bane",
+            "bank",
+            "bare",
+            "bark",
+            "barn",
+            "base",
+            "bash",
+            "bath",
+            "beam",
+            "bean",
+            "bear",
+            "beat",
+            "beef",
+            "been",
+            "beer",
+            "beet",
+            "bell",
+            "belt",
+            "bend",
+            "best",
+            "bias",
+            "bike",
+            "bill",
+            "bird",
+            "bite",
+            "blow",
+            "blue",
+            "blur",
+            "boar",
+            "boat",
+            "body",
+            "boil",
+            "bold",
+            "bolt",
+            "bomb",
+            "bond",
+            "bone",
+            "book",
+            "boom",
+            "boot",
+            "bore",
+            "born",
+            "boss",
+            "both",
+            "bout",
+            "bowl",
+            "brag",
+            "brow",
+            "buck",
+            "bulk",
+            "bump",
+            "bunk",
+            "burn",
+            "bush",
+            "busy",
+            "cafe",
+            "cage",
+            "cake",
+            "call",
+            "calm",
+            "came",
+            "camp",
+            "cape",
+            "card",
+            "care",
+            "cart",
+            "case",
+            "cash",
+            "cast",
+            "cave",
+            "cell",
+            "chat",
+            "chef",
+            "chin",
+            "chip",
+            "chop",
+            "city",
+            "clap",
+            "clay",
+            "clip",
+            "club",
+            "clue",
+            "coal",
+            "coat",
+            "code",
+            "coil",
+            "coin",
+            "cold",
+            "colt",
+            "come",
+            "cook",
+            "cool",
+            "cope",
+            "copy",
+            "cord",
+            "core",
+            "corn",
+            "cost",
+            "cozy",
+            "crab",
+            "cram",
+            "crew",
+            "crop",
+            "crow",
+            "cube",
+            "cull",
+            "cure",
+            "curl",
+            "dame",
+            "dare",
+            "dark",
+            "dart",
+            "dash",
+            "data",
+            "date",
+            "dawn",
+            "days",
+            "dead",
+            "deaf",
+            "deal",
+            "dear",
+            "deck",
+            "deep",
+            "deer",
+            "dent",
+            "desk",
+            "dial",
+            "dice",
+            "diet",
+            "dirt",
+            "dish",
+            "dock",
+            "does",
+            "dole",
+            "done",
+            "door",
+            "dose",
+            "dove",
+            "down",
+            "draw",
+            "drew",
+            "drop",
+            "drum",
+            "duck",
+            "dull",
+            "dune",
+            "dusk",
+            "dust",
+            "duty",
+            "each",
+            "earn",
+            "ease",
+            "east",
+            "easy",
+            "edge",
+            "else",
+            "even",
+            "ever",
+            "evil",
+            "face",
+            "fact",
+            "fade",
+            "fail",
+            "fair",
+            "fall",
+            "fame",
+            "fang",
+            "farm",
+            "fast",
+            "fate",
+            "fawn",
+            "fear",
+            "feed",
+            "feel",
+            "feet",
+            "fell",
+            "felt",
+            "fern",
+            "file",
+            "fill",
+            "film",
+            "find",
+            "fine",
+            "fire",
+            "firm",
+            "fish",
+            "fist",
+            "five",
+            "flag",
+            "flap",
+            "flat",
+            "flax",
+            "flea",
+            "flew",
+            "flip",
+            "flop",
+            "flow",
+            "foam",
+            "foil",
+            "fold",
+            "folk",
+            "fond",
+            "food",
+            "foot",
+            "fork",
+            "form",
+            "fort",
+            "four",
+            "fowl",
+            "fray",
+            "free",
+            "from",
+            "fuel",
+            "full",
+            "fume",
+            "fund",
+            "gain",
+            "gale",
+            "game",
+            "gasp",
+            "gate",
+            "gave",
+            "gaze",
+            "gear",
+            "germ",
+            "gift",
+            "girl",
+            "give",
+            "glad",
+            "glee",
+            "glow",
+            "glue",
+            "gnat",
+            "goal",
+            "goat",
+            "gold",
+            "golf",
+            "gone",
+            "good",
+            "gown",
+            "grab",
+            "gray",
+            "grew",
+            "grid",
+            "grin",
+            "grip",
+            "grow",
+            "gulf",
+            "gull",
+            "gush",
+            "hail",
+            "hair",
+            "half",
+            "hall",
+            "halt",
+            "hand",
+            "hang",
+            "hard",
+            "hare",
+            "harm",
+            "hasp",
+            "hate",
+            "have",
+            "hawk",
+            "haze",
+            "head",
+            "heal",
+            "hear",
+            "heat",
+            "heel",
+            "held",
+            "hell",
+            "help",
+            "hero",
+            "hide",
+            "high",
+            "hill",
+            "hint",
+            "hire",
+            "hive",
+            "hold",
+            "hole",
+            "holy",
+            "home",
+            "hood",
+            "hoof",
+            "hook",
+            "hope",
+            "horn",
+            "hose",
+            "host",
+            "hour",
+            "huge",
+            "hull",
+            "hung",
+            "hunt",
+            "hurt",
+            "hymn",
+            "idea",
+            "inch",
+            "into",
+            "iron",
+            "item",
+            "jack",
+            "jade",
+            "jail",
+            "jazz",
+            "jerk",
+            "jest",
+            "join",
+            "joke",
+            "jolt",
+            "jump",
+            "jury",
+            "just",
+            "keel",
+            "keen",
+            "keep",
+            "kelp",
+            "kept",
+            "kick",
+            "kill",
+            "kind",
+            "king",
+            "kiss",
+            "knee",
+            "knew",
+            "knit",
+            "knot",
+            "know",
+            "lace",
+            "lack",
+            "lady",
+            "laid",
+            "lake",
+            "lamp",
+            "land",
+            "lane",
+            "lark",
+            "lash",
+            "last",
+            "late",
+            "lava",
+            "lazy",
+            "lead",
+            "leaf",
+            "leak",
+            "lean",
+            "leap",
+            "leek",
+            "left",
+            "lend",
+            "lens",
+            "less",
+            "lick",
+            "life",
+            "lift",
+            "like",
+            "lime",
+            "limp",
+            "line",
+            "link",
+            "lint",
+            "lion",
+            "list",
+            "live",
+            "load",
+            "loaf",
+            "loan",
+            "lock",
+            "logo",
+            "lone",
+            "long",
+            "look",
+            "loop",
+            "lord",
+            "lore",
+            "lose",
+            "loss",
+            "lost",
+            "loud",
+            "love",
+            "luck",
+            "lull",
+            "lump",
+            "lung",
+            "lure",
+            "mace",
+            "made",
+            "mail",
+            "main",
+            "make",
+            "male",
+            "mall",
+            "mane",
+            "many",
+            "mare",
+            "mark",
+            "mask",
+            "mass",
+            "mast",
+            "mate",
+            "math",
+            "maze",
+            "meal",
+            "mean",
+            "meat",
+            "meet",
+            "melt",
+            "menu",
+            "mere",
+            "mesh",
+            "mild",
+            "mile",
+            "milk",
+            "mill",
+            "mind",
+            "mine",
+            "mink",
+            "miss",
+            "mist",
+            "moat",
+            "mode",
+            "mole",
+            "mood",
+            "moon",
+            "more",
+            "most",
+            "moth",
+            "move",
+            "much",
+            "mule",
+            "must",
+            "myth",
+            "nail",
+            "name",
+            "nape",
+            "navy",
+            "near",
+            "neat",
+            "neck",
+            "need",
+            "nest",
+            "news",
+            "next",
+            "nice",
+            "nine",
+            "node",
+            "none",
+            "nook",
+            "noon",
+            "nose",
+            "note",
+            "oaks",
+            "oath",
+            "okay",
+            "once",
+            "only",
+            "open",
+            "oral",
+            "oven",
+            "over",
+            "pace",
+            "pack",
+            "page",
+            "paid",
+            "pain",
+            "pair",
+            "pale",
+            "palm",
+            "pane",
+            "pant",
+            "park",
+            "part",
+            "pass",
+            "past",
+            "path",
+            "pave",
+            "paws",
+            "peak",
+            "pear",
+            "peck",
+            "peel",
+            "peep",
+            "pest",
+            "pick",
+            "pier",
+            "pile",
+            "pill",
+            "pine",
+            "pink",
+            "pipe",
+            "pith",
+            "plan",
+            "play",
+            "plot",
+            "plow",
+            "plum",
+            "plus",
+            "poem",
+            "poet",
+            "pole",
+            "poll",
+            "pond",
+            "pony",
+            "pool",
+            "poor",
+            "pore",
+            "port",
+            "pose",
+            "post",
+            "pour",
+            "pray",
+            "prey",
+            "prod",
+            "pull",
+            "pulp",
+            "pump",
+            "pups",
+            "pure",
+            "push",
+            "quip",
+            "quit",
+            "race",
+            "rack",
+            "raft",
+            "rage",
+            "rail",
+            "rain",
+            "rake",
+            "ramp",
+            "rank",
+            "rare",
+            "rash",
+            "rate",
+            "raze",
+            "read",
+            "real",
+            "rear",
+            "reed",
+            "reef",
+            "rely",
+            "rent",
+            "rest",
+            "rice",
+            "rich",
+            "ride",
+            "rind",
+            "ring",
+            "rink",
+            "rise",
+            "risk",
+            "road",
+            "robe",
+            "rock",
+            "rode",
+            "role",
+            "roll",
+            "roof",
+            "room",
+            "root",
+            "rope",
+            "rose",
+            "rude",
+            "ruin",
+            "rule",
+            "rung",
+            "ruse",
+            "rush",
+            "rust",
+            "sack",
+            "safe",
+            "sage",
+            "said",
+            "sail",
+            "sake",
+            "sale",
+            "salt",
+            "same",
+            "sand",
+            "sang",
+            "sash",
+            "save",
+            "scar",
+            "seal",
+            "seam",
+            "sear",
+            "seat",
+            "seed",
+            "seek",
+            "seem",
+            "seen",
+            "self",
+            "sell",
+            "send",
+            "sent",
+            "shed",
+            "shin",
+            "ship",
+            "shoe",
+            "shop",
+            "shot",
+            "show",
+            "shut",
+            "sick",
+            "side",
+            "sign",
+            "silk",
+            "silt",
+            "sing",
+            "sink",
+            "site",
+            "size",
+            "skin",
+            "skip",
+            "slab",
+            "slam",
+            "slap",
+            "sled",
+            "slid",
+            "slim",
+            "slip",
+            "slot",
+            "slow",
+            "slug",
+            "smog",
+            "snag",
+            "snap",
+            "snow",
+            "snub",
+            "soap",
+            "soar",
+            "sock",
+            "sofa",
+            "soft",
+            "soil",
+            "sold",
+            "sole",
+            "some",
+            "song",
+            "soon",
+            "soot",
+            "sort",
+            "soul",
+            "soup",
+            "sour",
+            "span",
+            "spar",
+            "spew",
+            "spin",
+            "spot",
+            "spud",
+            "spur",
+            "stag",
+            "star",
+            "stay",
+            "stem",
+            "step",
+            "stew",
+            "stir",
+            "stop",
+            "stub",
+            "such",
+            "suit",
+            "sulk",
+            "sure",
+            "swan",
+            "swap",
+            "swim",
+            "tail",
+            "take",
+            "tale",
+            "talk",
+            "tall",
+            "tang",
+            "tank",
+            "tape",
+            "tart",
+            "task",
+            "taut",
+            "teak",
+            "teal",
+            "team",
+            "tear",
+            "teem",
+            "tell",
+            "tend",
+            "tent",
+            "term",
+            "test",
+            "text",
+            "than",
+            "that",
+            "thaw",
+            "them",
+            "then",
+            "they",
+            "thin",
+            "this",
+            "thus",
+            "tick",
+            "tide",
+            "tidy",
+            "tile",
+            "till",
+            "time",
+            "tiny",
+            "tips",
+            "tire",
+            "told",
+            "toll",
+            "tone",
+            "tong",
+            "took",
+            "tool",
+            "tops",
+            "tore",
+            "torn",
+            "tote",
+            "tour",
+            "town",
+            "toys",
+            "trap",
+            "tree",
+            "trim",
+            "trip",
+            "trot",
+            "true",
+            "tube",
+            "tuck",
+            "tuft",
+            "tune",
+            "turf",
+            "turn",
+            "tusk",
+            "twin",
+            "type",
+            "ugly",
+            "unit",
+            "upon",
+            "urge",
+            "used",
+            "user",
+            "vary",
+            "vast",
+            "veil",
+            "vein",
+            "vent",
+            "very",
+            "vest",
+            "vial",
+            "vine",
+            "visa",
+            "void",
+            "vote",
+            "wade",
+            "waft",
+            "wage",
+            "wait",
+            "wake",
+            "walk",
+            "wall",
+            "wand",
+            "wane",
+            "want",
+            "warm",
+            "warn",
+            "warp",
+            "wart",
+            "wash",
+            "wasp",
+            "wave",
+            "ways",
+            "weak",
+            "wear",
+            "weed",
+            "week",
+            "weld",
+            "well",
+            "went",
+            "were",
+            "west",
+            "what",
+            "when",
+            "whim",
+            "whom",
+            "wick",
+            "wide",
+            "wife",
+            "wild",
+            "will",
+            "wilt",
+            "wind",
+            "wine",
+            "wing",
+            "wink",
+            "wire",
+            "wise",
+            "wish",
+            "wisp",
+            "with",
+            "woke",
+            "wolf",
+            "wood",
+            "wool",
+            "word",
+            "wore",
+            "work",
+            "worm",
+            "worn",
+            "wrap",
+            "yard",
+            "yarn",
+            "yawn",
+            "year",
+            "yell",
+            "yoga",
+            "your",
+            "zero",
+            "zinc",
+            "zone",
+          ],
+        };
+        var LEX = {
+          ar: {
+            3:
+              "باب بحر برد بعد بيت بنت بلد بدر بذر بطن بقر بكر بيع بين بنك بخل بدل بعض بغل بطل بيض بال بان " +
+              "تاج تين تمر تعب تحت تلك توت تبن تاب تام " +
+              "ثلج ثوب ثور ثمن ثمر ثوم " +
+              "جار جبل جدي جرح جسر جمل جنب جوع جيب جيش جهل جلد جزر جذر جمع جنة جوز جاع جال " +
+              "حبر حبل حجر حرب حرف حزن حصن حلم حمل حوت حيث حلق حلب حلو حول حور حمد حدث حقل حبة حال حار " +
+              "خبر خبز خدم خشب خطر خمر خوف خير خيل خلق خلف خرج خزن خطب خمس خيط خوخ خال خاف " +
+              "دار درب درس دلو دمع دين دور دود دفن دفع دهن دبر دام دال " +
+              "ذكر ذنب ذهب ذرة ذات ذيل ذاق " +
+              "رجل رحم رعد رمل روح ريح ريش رمح رقم رسم رفع ركب ربح رتب رحل ربط رجع رام " +
+              "زاد زرع زهر زيت زوج زمن زيف زار زال " +
+              "سبع سجن سحر سعد سفر سقف سمك سمن سهل سور سوق سيف سمع سمر سهر سعر سلم سرق سكر سيل سنة ستر سلة سرب سقط ساد ساق سار سال " +
+              "شجر شعر شمس شهر شيخ شرب شكر شمع شمل شفة شبك شرح شرف شاب شام " +
+              "صبر صبح صدر صقر صوت صيف صفر صنع صدق صبغ صخر صلب صيد صحن صفة صلح صام صار " +
+              "ضرب ضحك ضيف ضعف ضلع ضاق " +
+              "طبخ طبع طفل طلب طير طبل طرح طرد طعم طوق طيف طحن طين طار طال " +
+              "ظلم ظهر ظبي ظرف " +
+              "عبد عدد عدل عرب عشب عصا عطر علم عمل عمر عنب عين عيد عسل عقد عرض عرف عزف عشر عصر عظم عفو عقل علو عدو عنق عيب عجز عمق عار عام عاد عاش " +
+              "غاز غرب غزل غضب غيم غرق غصن غنم غني غدر غسل غرس غلب غلق غول غار " +
+              "فجر فحم فرح فرن فول فيل فتح فرش فرع فصل فقر فكر فهم فلك فخر فلس فرق فتى فعل فوز فرد فقد فوق فاز فات فال " +
+              "قبر قرد قرن قلب قلم قمر قوس قوم قفز قدر قدم قصر قطن قطع قصد قفل قسم قبض قتل قرب قيد قلق قمح قال قام قاد " +
+              "كبد كتب كتف كرم كلب كوب كيس كثر كسر كشف كفن كبر كفر كون كذب كرة كفة كعب كحل كان كاد " +
+              "لبن لحم ليل ليس لون لوح لعب لقب لسع لمس لبس لكن لطف لهو لعن لحن لوز ليت لام لان " +
+              "مال مرض مسك مصر مطر مكر ملح ملك منع موت موج مدح مرة منح مدن مسح مشط مقص ميل مجد متن مات ميت " +
+              "نار نبع نجم نحل نسر نعم نفس نمر نمل نهر نور نوم نحر نسخ نشر نظر نقد نقل نوع نزل نصر نفخ نبت نجح نهج نيل نمو نبل نسج نقش نام ناب " +
+              "هرب هدف هرم هدم هجر هزم هبط هبة هرة هلك هان هام " +
+              "وجه ورد وقت ولد وزن وصل وعد وعي وطن وحش وضع وقف وهم ورق وفد وفر وسط وقع وهب " +
+              "يوم يمن يسر",
+            4:
+              "كتاب كباب حساب عذاب تراب شراب سراب ثواب جواب غراب عقاب نقاب حجاب شباب صواب خراب ذهاب ثياب ضباب سحاب عتاب بواب " +
+              "نهار قطار حمار غبار جدار قرار خيار دمار ديار بحار نجار تجار عمار مزار مدار مطار منار حوار خمار جبار وقار فرار كبار صغار شعار " +
+              "زمان مكان لسان بيان جبان سنان عنان دخان كيان ثمان رمان حصان امان ضمان " +
+              "جمال كمال خيال هلال رجال جبال ظلال حلال كلام سلام ظلام غلام حمام تمام ختام مقام قوام نظام عظام طعام زحام لجام ضلال مثال خلال جلال وصال نضال قتال جدال غزال حبال رمال دلال عيال " +
+              "حديد عميد بعيد سعيد شهيد وحيد مجيد حميد عبيد رشيد جديد قديم كريم رحيم عظيم حكيم سليم نعيم نسيم وسيم يتيم عقيم جسيم زعيم نديم مقيم " +
+              "يمين ثمين سمين امين حزين حنين رنين طحين عجين لعين سجين متين مهين مكين دفين " +
+              "قصور زهور طيور بدور جذور ظهور صدور شعور سرور غرور جسور صبور شكور غفور حضور عبور فطور سطور قبور نفور نمور تنور بحور امور " +
+              "رسول عقول قبول وصول حقول فصول اصول نزول دخول فضول قلوب ذنوب حروب " +
+              "كبير صغير كثير قدير اسير امير وزير سرير حرير عصير نذير بشير خبير عسير يسير فقير ضمير مصير سفير شرير " +
+              "جميل طويل قليل ثقيل خليل دليل رحيل سبيل عليل نخيل نحيل وكيل اصيل جليل كفيل بخيل " +
+              "حبيب طبيب قريب غريب عجيب نصيب رقيب نقيب حليب صليب قضيب خطيب " +
+              "صديق رفيق شقيق طريق عميق دقيق رقيق عتيق سحيق فريق غريق بريق حريق رحيق شهيق زفير " +
+              "بيضة شمعة ساعة لعبة سمكة بقرة نخلة زهرة شجرة وردة غرفة قلعة رحلة جملة كلمة دولة صورة سورة ثورة ثروة ساحة ضحكة طفلة نملة نحلة فرحة حرية حجرة رسمة لحظة نظرة خطوة حركة بركة موزة فتاة فرصة حفلة جلسة خطبة طاقة نغمة غابة غيمة فكرة فجوة قبعة قهوة كعكة بلدة سرقة حلقة حفرة نسمة رقبة قرية ورقة حياة نجاة محبة مودة مهنة ملكة " +
+              "مكتب مطعم مسجد مدرس معلم ملعب مطبخ مصنع مسير مدخل مخرج معبد مقعد مجلس مجلة مرسم منبر مغرب مشرق مطلق موعد موسم منزل مسرح " +
+              "طالب كاتب راكب صاحب ساكن جالس عالم ظالم حاكم خادم قادم ساهر ظاهر باطن باهر ناقد ناجح فاضل عادل كامل شامل سالم سابق لاعب واجب واسع وافر كافر جاهل عاقل غافل حامل حاضر ناظر ناصر شاكر صابر قاهر زاهر طاهر خاسر رابح فارس حارس سارق كاذب غالب قالب جالب سالب ناشر ناقل حازم " +
+              "يكتب تكتب نكتب اكتب يشرب تشرب نشرب اشرب يلعب تلعب نلعب العب يذهب تذهب نذهب اذهب يجلس تجلس نجلس اجلس يسمع تسمع نسمع اسمع يفتح تفتح نفتح افتح يدرس تدرس ندرس ادرس يرسم ترسم نرسم ارسم يطبخ تطبخ نطبخ اطبخ يركض تركض نركض اركض يضحك تضحك نضحك اضحك يقفز تقفز نقفز اقفز يخرج تخرج نخرج اخرج يدخل تدخل ندخل ادخل يفهم تفهم نفهم افهم يعمل تعمل نعمل اعمل يحمل تحمل نحمل احمل يكسب يلعن يدرك يطرب يذهل يجلب يسمح يفتن يقفل يطبع يرسل يحمد يعمر " +
+              "ابيض اسود احمر اخضر ازرق اصفر اسمر اشقر اكبر اصغر اجمل اطول اقصر ابعد اكثر اسرع احلى اعلى ادنى اجهل " +
+              "واحد ثلاث اربع ثمان عشرة سبعة تسعة " +
+              "صباح ليلة ربيع خريف صلاح رباح مباح سماح نجاح فلاح جراح " +
+              "دماغ ذراع ساعد اصبع شفاه وجوه اذان عيون ارجل ضلوع " +
+              "بيوت سقوف سرير كرسي سجاد ستار شباك شارع قرية " +
+              "جبال انهر نجوم سحاب ثلوج ضباب ورقة جذور رمال صخور تلال وادي " +
+              "قهوة حليب عصير تفاح رمان طحين فلفل بطيخ بصلة جزرة تمور ثمار " +
+              "حصان ثعلب خروف دجاج بومة ارنب قردة نسور صقور نمور فراش فراخ ديوك حلوى ",
+          },
+          fr: {
+            3: "ail ami ane arc art bac bal bar bas bec bel bis bol bon bus but cap car cas ces cil col cou cri cru dix don dos dot dru dur duo eau eux fer feu fil fin foi fou gaz gel jeu jus lac las lie lin lit loi lot lui mal mat mer mes mis moi mon mou mur nez nid nie nom non nos nue nul oie oui pan par pas peu pie pin pis pli pot pub pur que qui rat riz roc roi rue sac sec sel ses sol son sot sou sur tas tel tes toi ton tri tub une val vie vis vol vos vue zoo dit fit lis mit rit ris tir top tue lue les des est ont ils eut fut gui ici aie ace",
+            4: "abri acte aide aile aime aire aise ange anse apte arme aube auto aval avec avis baie bain banc bars base beau bien bise bleu bois bond bord bout boue bras bref brin buse cage camp cape cave cela cent cerf chat chef cher chez ciel cire clef clou coin cour cris crue cure daim dame dans date dent dire dise dite dont doux drap duel dune dure eaux elle face fait fard faim fier file fils fine flan flot foin fois fond font fort four frit fuir gage gain gale gant gare gaze gens glas golf gras gris gros grue guet haie hall halo hier huit huis ibis idem iris jade jais jeux joie joli joue jour juge juin jupe jure kilo lacs laid laie lait lame lard lave leur lien lieu lion lire loge loin loir loup luge lune lyre main mais male mari mars mats mine miel mien mime mire mise mite mode mois mort mots moue mule muse nage nain neuf nier noce noir nord note nous nuit ogre onde onze orge orne ours page paie pain pair paix pale pape parc part pays peau pied pile pion pire plan plat plie plus poil pois pont port pose pour pris prix puce puis pull pure quai quel race rade rage raie raid rame rang rare rase rate rats rave rien rire rive robe rond rose roue rude rues ruse sage sain sale sans saut sauf scie sein sens sept sert seul sien sort sous suer tact taie taxe tels tend tenu tige toit tome tour tout trac tram trio trop trou truc tube tuer type unie unis urne user vide vies vile vite vive voie voir voix vols vote vous vrai vues yeux zone boit voit soit sois lois dois maux faux haut taux veux peux pend fend rend vent sent mont lent mare marc bile mile ride vile mure sure dort dors doit vais veut peur",
+          },
+          es: {
+            3: "ala ama amo ave aro asa ata ate bar boa bus cae cal can col con dad dan dar del den des dio dos doy eje era ese eso esa fea feo fin fue gas gel haz hay ida ira ley les los mal mar mes mil mis mol muy nos oca ojo ola oro oso paz pan par pez pie rey rol ron sal san sea sed ser sin sol son soy sur tal tan ten tez tos tul una uno uso uva van ven ver vez vid vil voy voz zar res sus vea veo",
+            4: "agua aire ajos alas alma alto amar amas amor ante arco arte asar aves ayer baja bajo bien boca bola bote caja cada cama cara caro casa caso cena cera cero cien cita coco cola cosa cual cubo cuna dado dama dato debe dedo deja dice diez dios dura duro edad eran esta este esto faro fase fino flor foca foto fuga gafa gala gana gato gran gris hace hada hilo hizo hoja hola hora hoyo huir idea isla jefe joya lado lago lana lata lava lazo leer lema lila limo lino lira lisa loco logo loma lote luna lupa mala malo mano mapa masa mazo mesa meta mina mito modo mono moto mozo muda mudo mula muro nada nave nido nube nudo obra odio ojos olas olor onda oral orar oros osos otra otro pala palo papa para pare paso pata pelo pera pero pesa peso pica pico pila pino pisa piso plan pozo puro rama rana rata rato raya rayo real rico risa rosa ruta sala sapo seda seis sexo sino sola solo sopa suma suyo tapa taza tela tema tipo toda todo tomo toro tres tubo tuya tuyo unas unos urna vaca vaso vela vena vida vino viva vivo voto yate yema zona zumo cabo capa cava cepa fila fina gira goma gota gula haba lama liga lima lobo lomo lona mira mora moro nota nuca nuez pena pipa poco polo pura rabo raza rizo roca rojo ropa rota ruda rudo saco sana sano seca seco sima sube tiza toma tono tuna vale vara vega vive cala cana",
+          },
+        };
+        var EN5 =
+          "aback abate abide about above abuse abyss aches acres acrid acted actor acute adapt added adder adept adieu admit adopt adore adorn adult advsh after again agent agile aglow agony agree ahead aided aides aimed alarm album albus alert alice alien alike alive allay alley allow alone along aloof aloud alpha altar alter amber amiss amity among ample amply amuse angel anger angio angle anglo angry ankle anton aorta apart apple apply april apron aptly arbat ardor areas arena argue arise armed armee arose array arrow ascii ashes aside asked aspen astir atoms atone attic avail avert avoid await awake award aware awful awoke axiom backs bacon badge badly baize baked baker balls bands bandy banks bared baron barre barry based bases basic basin basis bathe baths bazin beach beads beams beard bears beast beats began begin begun being bells belly below bence bench bergs beryl beset bible bills birch birds birth bitch bites black blade blame bland blank blast blaze bleak blebs bleed blend bless blind bliss block blood bloom blown blows bluff blunt blush board boast boats boils bolts bombs bonds boned bones books boone boots booty bored boris borne bosom bound bowed bowel bower boxer boxes brace brain brand brass brave bravo bread break breed brick bride brief bring brink brisk broad broke brood brook broom brown brows bruce bruit brunn brush brute bryan bryce budge build built bulky bully bunch buren burke burns burnt bursa burst bushy bweak bwing cabin cable cabot cadet cakes calls camel camps canal canon cards cared cares cargo carpi carry carts cases catch cause cease ceded cells cents cette chain chair chale chalk chaos chaps charm chart chase cheap cheat check cheek cheer chere chess chest chief child chill china choir chord chose chyle cigar cited civic civil claim clair clamp clang clark clash clasp class claws clean clear clerk click climb cling clink cloak clock close cloth clots cloud clubs clues clump clung coach coast coats cocci cocks codes coeur coins colon color coman combs comes comet comic comme comte conan cooee cooks copse coral cords corns corps costo costs couch cough could count court cover crack craft cramp crash crate crawl crazy creak cream creek creep crept crest cried cries crile crime crisp crops cross crowd crown crows crude cruel crush crust cuban cubic cuffs cured cures curls curly curse curve cutis cyril cysts daddy daily dance dared dares dated dates david davis dazed deals dealt deane death debts decay deeds deign deity delay delhi dense depot depth derma deuce devil dewey diana diary didst digit dimly dined dirty discs ditch dites divan docks doesn doing doors doran doses doubt dover downy dowry doyle dozed dozen draft drain drama drams drank drawn dread dream dregs dress dried dries drift drill drink drive drone droop drops drove drown drugs drums drunk dryly duchy ducts dukes dummy dusky dusty dutch dwarf dwell dwelt dwink dying eager eagle early earth eaten ebook edged edges egypt eight elbow elder elect elias eliza elope elson email empty enact ended enemy enjoy ensue enter entry envoy epoch equal equip erect ergot error erupt esaul etext ether ethyl eusol event every evils evoke exact exalt exert exile exist expel extra eylau fable faced faces facts faded fails faint faire fairy faith falls false fancy fangs farcy farms fatal fated fatty fault favor fears feast fedya feels femme femur fence ferry fetch fever fewer fibro field fiery fifth fifty fight filed files fills films final finds fined finer fines fired fires first fiske fists fixed flags flail flame flank flaps flash flask fleas fleet flesh flies fling flint flirt float flock flood floor flora flour flown flows fluid flung flush focus foggy folds folks folly foods fools force forci forge forgo forms forth forts forty forum fossa found fours fowls frail frame frank franz fraud freak freed fresh frill frock frola front frost frown fruit fully funds funke funny fused gaily gains games gaped gases gates gaunt gauze gazed geese genet genoa germs gerry ghost giant giddy gifts girls girth given gives glade gland glans glare glass gleam globe gloom glory glove glued going goods goose gorki gouge gouty gowns grace grade graft grain grand grant grape grasp grass grate grave great greek green greet grief grind groan groin groom gross group grove grown grows guard guess guest guide guilt guise gulch gully gumma gypsy habit hague hairs hairy haiti halls hands handy hangs happy hardy harsh haste hasty hated hatty haven havoc hayes hayne hazel heads heals heaps heard hears heart heave heavy hedge heels heirs helen helps hence henry herds hides hills hints hired hoard hobby holds holes homes homme honey honor hoofs hoped hopes horns horny horse hosts hotel hotly hound hours house hullo human humor hurry hurts husky hyoid hyper icons idaho ideal ideas idiot ignat iliac ilium ilyin image imply index india inert infer infra inner inter intra iogel irene irish irony issue italy items ivory jabez jacob james japan jelly jerky jests jesus jewel joins joint joked jokes jolly jones judge juice julia julie junot karay katie kazan keeps keith kinds kings kiril klapp klebs kneel knees knelt knife knock knoll knots known knows krems label labia labor laden lakes lamps lands lapse large lasts latch later lathe latin laugh laura lavra layer leads leaps learn lease leash least leave ledge leech legal lelya lemon lends levee level lever lewis light liked likes lilac limbs limit lined linen lines links lists lived liver lives livid lloyd loads loans lobby local locke locks lodge lofty logic looks loops loose lords loses louis loved lover loves lower loyal lucky lumen lunch lungs lupus lured lurid lying lymph madam madly magic maids mails maine major makar maker makes males mamma mania manly manor march maria marie marks marry marsh marya masha mason matas match mates mavra maxim maybe mayor meade meals means meant medal media meets melon merci mercy merge merit merry metal meuse micro midst might milan miles milka milky mills minds mined miner mines minor mirth misty mitka mitya mixed moans model moist moles money monks month moods moore moral moran morel morio morse moses motor motto mould mound mount mouse mouth moved moves muddy mummy munro murat music mustn myoma naevi nails naive naked named names nasal nasty naval necks needn needs negro nerve neuro never newer newly niece night ninth noble nodes noise noisy north nosed noses noted notes notre novel nurse oaths occur ocean odour offer often older olive onset opens opera opium orbit order ordre organ orlov orsha ossea osteo other ought ounce outer ovary overt owing owned owner ozheg paced paces packs pages paget paine pains paint pairs paler palms palsy panel panes panic paper paris parts party paste patch paths pause paved payne peace peaks pearl pence penis penny penza perch peril perry peter petit petty petya pfuel pglaf phase piano piece piety piled piles pills pilot pinch pints pipes pitch place plain plait plane plank plans plant plate platt plays pleas plied plots plows pluck plume plump plums plush pobox podgy poems poets point poker poles polls ponds pools porch porto ports posts pouch pound power prank press price prick pride prime print prior prize probe prone proof prose proud prove psoas puffs puffy pulse punch pupil purse quand queen queer query quest quick quiet quill quilt quite quote rabid races raged rails rainy raise rakes rally ranch range ranks rapid rarer rates ratio razor reach react reads ready realm recur reeds refer reign reins relax relay relic relit renal renew rents repay repel reply rests retro rhine rhode rider rides ridge rifle right rigid rigor rings riots risen rises risks rival river roads roans roast rocks rocky roger rogue roman roofs rooms roots ropes roses rough round rouse route royal ruble ruddy rugay ruins ruled ruler rules rumor rupia rural russe russo rusty ryder saber sable sabre sacks sacro sadly safer saint sales salle sally salon salts samoa sands sandy santa santo sarah satin sauce saute saved saxon scabs scale scalp scaly scant scare scarf scars scene scent schon scold scope score scorn scott scrap screw seals seats sects seeds seeks seems seize sends sense septa serfs serum serve seven sexes shade shady shaft shake shako shall shame shape share sharp shave shawl shays sheds sheep sheer sheet shelf shell shift shine shiny ships shirt shock shoes shone shook shoot shops shore short shots shout shove shown shows shrug shyly sicca sided sides siege sighs sight signs silks silly simon since sings sinus sioux sites sixth sixty sized skill skins skirt skull slack slain slate slave sleek sleep slept slice slide slips slope slums slung smack small smart smash smell smelt smile smite smith smock smoke smote snake sneer snort snout snowy snuff sober solar soles solid solve songs sonya sores sorry sorts souls sound south space spain spare spark spasm speak spear speck speed spell spend spent spies spine spite split spoil spoke spoon spore sport spots spray spurs squad stabs stael staff stage staid stain stair stake stale stalk stall stamp stand stare stark stars start state steal steam steel steep steer stein steps stern stick stiff still sting stock stoke stole stone stony stood stool stoop stops store storm story stout stove stowe strap straw stray strip stuck study stuff stump stung style sugar suite suits sunny super supra surly susan swabs swamp swarm swear sweat sweep sweet swell swept swift swing swiss sword swore sworn swung synod tabes table tacit tails taint taken takes tales talks taney taper taras tasks taste taxed taxes teach tears tease teeth tells temps tendo tends tenor tense tenth tents teres terms tests texas texts thank theft their theme there these thick thief thigh thine thing think third those three threw throw thumb thwee tibia tiger tight tilde times timid tinel tinge tipsy tired title toast today toils token tokyo tolly toned tones tonic tools tooth tophi topic topsy torch total touch tough towel tower towns toxic toxin trace track tract trade trail train trait tramp trash tread treat trees trend trial tribe trick tried tries truce truly trunk trust truth tsars tubes tufts tuned turks turns tutor tweed twice twigs twins twist tying tyler types uhlan ukase ulcer ulnar uncle under undue unfit union unite units unity until upper upset urate urban urged urine urope usage users using usual utter vague vagus valet valid valor value valve varix vaska vault veins veldt venom verge versa verse vexed views vigor villa ville vilna virus visit vital vivat vivid vocal vodka vogue voice voila voted voter votes vowed vulva waged wager wages wagon waist waked walks walls waltz wants wards wares warts warty waste watch water waved waves wears weary wedge weeks weigh weird wells weren whale wharf wheat wheel where which whiff whigs while whips whirl white whole whose wider widow width wight wills winds wines wings wiped wired wiser witty wives wolfe woman women woods words works world worms worry worse worst worth would wound woven wrath wreck wring wrist write writs wrnpc wrong wrote wrung xviii xxiii xxvii yakov yards yauza years yells yield young yours youth znaim";
+        var EN6 =
+          "abduct ablaze abroad abrupt absent absorb absurd abused abuses accent accept access accord accrue accuse aching across acting action active actors actual adding adhere admire admits adored adorer adroit adults advent advice advise affair affect affirm afford afraid afresh africa agency agents aghast agreed aiding aiming akimbo alaska albany albert albums aleppo alexis aliens alight alleys allied allies allows allude almond almost always amazed ambush amelie amount amused anchor andrew andros angels angina angler angles animal aniska anisya ankles annals annual answer anyhow anyone anyway aortic apathy apiece appeal appear aprons arable arched arcola ardent argued arisen arises armies arnold around arouse arrest arrive arseno artery artful arthur artist ascend ascent ashore asking asleep aspect assail assent assert assign assist assume assure astray astute asylum ataxia attach attack attain attend attire augesd august auntie aureus author autumn avenge avenue averse avowed awaits awaken awards awhile axilla babies baboon backed bakers baking balaga balked ballet ballot banded banged banker banner barber barely baring barley barque barred barrel barren basket bathed battle bazaar beamed beards beasts beaten beauty beaver became becher become befall befits before beggar begged begins behalf behave beheld behind behold beings belaya belief belong belova benign benton berlin beryls beside bestow betray better beware beyond biceps bigger billet billon binary bishop biting bitski bitten bitter blades blaine blamed blazed blinds blocks blonde bloody blotch bluish boards bodice bodied bodies bodily bogart boiled boiler boldly bolted bonnet boomed border boring borrow borzoi bosses boston bother bottle bottom bought bounds bounty bovine bowels bowing boxing boyars boyish braced braces brains branch brandy braved brazen brazil breach breaks breast breath breeze bribed bribes bricks bridge bridle bright brings briony brodie broken bronze brooks bruise brutal bucket buckle budget bugler bullae bullet bundle bunker burden bureau buried burned burrow bursae bursal bursts bushel bushes busily bustle butler butter button buying cabins cabman caesar called callus calmed calmer calmly calves camden campan canada canals cancer candid candle cannon cannot canopy canvas carbon career caress caries carpal carpet carrel carted carved casket castle casual catgut cattle caucus caught caused causes cavity ceased ceases cedars cellar celled celtic cement census center centre chafed chains chairs chance change chapel charge charms chased checks cheeks cheers cheery cheese cherry chiefs chigoe chilly chimed chisel choice choked choose chords chorus chosen christ church cigars circle cities claims clammy clamor claret clause clefts clergy clerks clever client cliffs climax cloaks clonic closed closer closes clothe cloths clouds cloudy clumsy clutch coarse coasts coburg cocked coffee coffin coldly collar colles colony colors colour column combat combed comedy comely coming commit common compel comply concur confer consul contra convex convey convoy cooked cooled coolly cooper copied copies copper corded corium cornea corner cornet corpse corpus cortex costal costly cotton couldn county couple course courts cousin covent covers covert coward cowboy cracks cradle crafts crafty cramps create credit crimes crisis crowds crowed crural crusts crutch crying cubans cudgel curled cursed curses curtis curved curves cusack custom cystic dagger dainty dakota damage damned danced dancer dances danger daniel danish danube daring darker darted dashed dating davout dawned deacon deadly dealer dearly deaths debate debris debtor decade deceit decent decide decree deduce deemed deeper deeply defeat defect defend define deftly degree delays delete demand demean denial denied denote denser dental depart depend depths deputy derive desert design desire despot detach detail detain detect device devils devise devoid devote devout diable differ digest digits dilate dilute dimmed dimple dining dinner diploe direct dishes dismal dismay distal disuse divert divide divine dmitri dobroe doctor doffed doings dollar domain donate donets donned donors doomed dorsal dorsum dosage dotted double doubly doubts doughy dowden dozens dozing dragon drawer dreams dreamy dreary drinks drissa driven driver drives drones drowsy drying ducked ducrey dumped duncan dundee duport during dusted duties earned easier easily eaters eating ebcdic ebooks echoed eczema edited editor edmund edward effect effigy effort eighth eighty either elapse elated elbows elders eldest eleven embark embers emboli embryo emerge empire employ enable enamel ending endure energy engage engine enjoys enlist enmity enough ensued ensues ensure entail enters entire entity entrez equals equity erfurt eroded errand errors erupts escape eschar escort espied essays estate esteem ethics eugene europe evaded evenly events evoked evolve exceed except excess excise excite excuse exempt exerts exiled exists expand expect expend expert export expose extend extent exudes eyelid eyford fabric facial facies facing factor failed fairly falcon fallen family famine famous fanned farmer fascia fasten faster father fathom fauces faults favors favour feared feeble feebly fellow felony female femora fences fervor feudal fibres fibrin fibula fields fierce fifths figure filled filter filthy finely finest finger finish firing firmer firmly fiscal fishes fitted fixing flabby flakes flamed flames flanks flared flavor fleecy fleshy flexed flexor flight flints floors flowed flower fluffy fluids flying fodder foetal foetid foetus folded follow fonder forage forbid forced forces forest forged forges forget forgot formal format formed former foster fought fourth fowler framed france fraser frauds freely french frenzy friant friday friend frieze fright frigid fringe frisco frosts frosty frozen frugal fruits fulfil fuller fulton fungus furrow fusion futile future fwiend gaiety gained gallop gaping garden gasped gaspee gastro gather gazing geneva genial genius genlis gentle gently gentry george gerard german gibbon gifted girdle girths giving gladly glairy glance glands glazed glided glioma gloomy glossy gloved gloves glowed golden gordon gospel gossip govern grades grafts grains grande grants gravel grease greasy greece greedy greeks greene grekov grieve griffe groans groove ground groups grover growth grudge grunth guards guests guiana guided guides guilty guinea guitar gullet gunner habeas habits hailed haired hallux halted halves hammer handed handle hanged hansom happen harbor harder hardly harper harris harrow hasten hatred havana having hawaii hazard headed header healed health heaped hearts hearty heated heaved heaven hebrew hectic height helena helene helmet helped hemmed herein hernia heroes heroic heroin hidden hiding higher highly hilton hinder hinges hinted hissed hither hoarse holder hollow holmes homage homely honest honors honour hooked hooker hoping horace hordes horner horrid horror horses hosmer hotels hounds houses howard hubbub hudson huerta hugged hughes humane humble humbly humbug hummed humour hunger hungry hunted hunter hurled hurrah hushed hussar ideals ignore ilagin images imbued immune impact impair impart import impose inches income indeed indian indies induce infant infect influx inform injure injury inlaid inland innate insane insect insert inside insist insult insure intact intend intent intima invade invent invest invite inward iodide iodine iritis ironic island islets ismail issued issues itself jacket jammed jaunty jerked jerome jersey jested jesuit jewels jewish jobert joined joints joking joliet jolted joseph josiah jovial joyful joyous judged judges jumped jungle junior justly kaiser kaluga kansas keener keenly keeper keloid kettle kidney killed kinder kindle kindly kissed kisses kitten knight knives kocher labels labors labour lacked lackey ladder ladies lagged lament lances landau landed lannes lapsed larger larrey larynx lascar lashed lashes lasted lastly latane lately latent latest latter launch laurel lavish lawful lawyer laxity layers laying lazily leader league leaned leaped leaves ledger legend legged legion length lesion lesser lesson letter levers levied liable lichen lifted lights likely liking limits linger lining linked lipoma liquid liquor listed listen lister litter little lively living loaded loafer lobnoe locked lodged lodges london lonely longed longer longus looked loomed loosed looted losing losses lotion louder loudly louisa louise lounge lovely lovers loving lowell lowest lumbar lumber luring luxury lympho madame madero madman madrid madura maggie maiden maimed mainly maison makeev makers making malady malice mallei mallet mammae manage manila manned manner manors mantle manual manure marble margin marine marion marked market markov maroon marrow martin martyr mashka masons masses master matrix matted matter mature meadow meager meanly meatus medals meddle medial median medium meekly melody melted member memory menace mended mental merely merest merged merits meshes metals method mexico michel midday middle midway mighty milder mildly millar miller minded miners mingle minims mining minute mirror misery mishka misled missed moaned mobile modern modest modify moment monday monica monkey monroe months morals morand morbid morcar moreau morgan mormon morose morris morrow mortal mortem moscou moscow moskva mostly mother motile motion motive motley mouths mouton moving mowing mucoid mucous muddle murder murmur murphy muscle museum musket muslin muster mutiny mutter mutton mutual muzzle myelin myself mystic myxoma naevus namely naming napkin naples narrow nataly nation native nature naught nausea nearer nearly neatly needed needle nephew nerves neuron nevada newton nicely niemen nights nikita ninety nipple nitric nizhni nobles nobody nodded nodule normal norton norway notice noting notion novels nuclei nudged number nursed nurses obeyed object oblige obtain occupy occurs odessa odious oedema offend offers office offset oldest oleate olmutz online oozing opened openly oppose orange orator orders oregon organs orgies orient origin orphan ossium ostend others ounces outfit outlet output outset owners owning oxford oxygen pacing packed packet padded paddle pained pakhra palace palate pallid pallor palmar palmer panama panics panted pantry papers papule parade parcel pardon parent paring parish parity parker parole parrot parted partly passed passes patent patrol patron patted paused pauvre paxson paying peaked pearls peeped peered peking pelvic pelvis pencil penned people perils period perish permit person petted phases philip phrase picked picket picric pieces pierce pierre pigeon pillar pillow pirate pistol pitied pitted placed places plague plains plaits planes planet planks plants plasma plates platon platov played player please pledge plenty pleura plexus plight plowed plumes plunge plural pneumo pocket poetic poetry points poison poland police policy polish polite polled pollen poorer poorly popped porous porter portly postal posted potash potato potent pounds poured powder powers praise prayed prayer preach prefer pretty prices priest prince prison prized prizes profit prompt proofs proper propos proved proves prusse pseudo public puffed pulled pulley pulpit pulses punish pupils puppet purely purest purify purity purple purses pursue pushed putrid puzzle pwince quaint quarry quebec quench quincy quiver quorum quotas quoted rabbit rabble rabies racing radial radium radius ragged raging raised rameau ramify ramrod random ranged ranger ranges rapier rarely rarity rascal rather ratify ration rattle ravine reader really reaped reared reason rebels rebuke recall recent recess recite reckon recoil record rectal rectum recurs redder redeem reduce refers reflex reform refuge refund refuse regain regard regime region regret reigns reined reject rejoin relate relays relics relied relief relish remain remark remedy remind remote remove render repaid repair repeal repeat repent repnin report repose repute reread rescue resect resent resign resist resort rested result resume retain retire return reveal review revoir revolt reward rhetor rhodes rhythm ribbon richer riches richly ridden riders riding rigged rights rigors rinsed ripley rising risked rivals rivers roared robbed robber robert robust rocked rocket rodent rogers rolled romans roofed rooted rostov rotten roughs rounds roused routed routes rubbed rubber rubles rudely ruffle ruined rulers ruling rumble rumors rumour runner rushed rushes russia rustic rustle ryazan sabers sabine sacked sacral sacred sacrum saddle safely safety sailed sailor saints salary saline saliva sallow salmon salons salute salver samoan sample samuel satire saucer savage savary saving savior savory saying scalds scales scanty scarce scared scarpa scenes scheme school schoss schurz sclavo scored scores scotch scouts scrape scream screen scurvy sealed seaman seamen search season seated second secret secure seeing seeker seemed seized seizes seldom select seller senate seneca senile senior senses sepsis septic septum sequel serbia serene sergey series serous serums served serves settle severe seward sewing sexual shabby shaded shades shadow shafts shaggy shaken shakos shaped shapes shared shares shaved shaven sheath sheets shells shield shirts shiver shoots shores should shouts shovel showed shower shrank shreds shrewd shriek shrill shrine shrink shrunk sickle sickly sighed signal signed silent silver simple simply sinews sinewy sinful singer single singly sinned sinner sister sketch skirts slaves sleeps sleepy sleeve sleigh slight slogan slopes slough slower slowly smiled smiles smiths smoked smooth snakes snatch soaked sobbed social socket sodden sodium soften softer softly soiree solely solemn solved sombre sonata sooner soothe sophia sophie sordes sordid sorely sorrow sought sounds source sowing spaces spared sparks spasms speaks specie speech speedy spence sphere sphinx spinal spiral spirit splash spleen splint spoils spoken sponge spongy spores sprain sprang spread spring sprung sputum square stable staffs stages stains stairs staked stalls stamps stanch stands staple stared starry starts starve stasis stated states static statue status stayed steady steppe sterno sticks sticky stifle stingy stitch stocks stolen stoned stoner stones stools stoper stored stores storms stormy strain strait strand straps streak stream street stress strewn strict stride strife strike string strips strive strode stroke stroll stroma strong strove struck stuart stuffy stumps stupid sturdy styled subdue submit subtle suburb succor sucked sudden suffer suited suites suitor sullen summed summer summit summon sumner sumter sunday sunken sunset superb supper supple supply surely surest surrey survey sutler suture swamps swayed sweden swedes sweets swells swords symbol system tables tackle taenia tailed tailor taking talent talked taller tallow tangle tapers tapped target tariff tarsal tarsus tartar tasted tastes tattoo taught tavern taxing taylor temper temple tenant tended tender tendon tennis tenths tenure termed terror tested testis thabor thanks thecal theirs themes thence theory thermo thiers things thinks thirds thirst thirty thomas thorax thorns though thread threat threes thrice thrill throat throne throng thrown throws thrust tibiae tibial ticket tidied tikhon tilden tilled tilsit tilted timber timely tinted tiptoe tissue titles toilet toller tomato tongue tonics tonsil toombs topics topped tories tossed toulon toward towels towers toxins traced traces tracks tracts traded trader trades tragic trails trains traits trauma travel treaty tremor trench trials tribes tricks trifle trocar troops trophy trough trowel troyka trunks trusts trusty truths trying tubulo tucked tugged tumble tumour tunica tunnel turkey turned turner tushin tutors twelve twenty twitch typhus tyrant uhlans ulcers ulster unable undone unduly uneasy uneven unfair unions unique united unites unjust unkind unless unlike unload unpaid unrest unseen untold untrue unwell unwise upheld uphill uphold upland uproar upside upward urates urgent urging useful uterus utitsa utmost uvarka uvarov vacant vagina vainly valets valgus valley valued values valuev valves vanish vanity varied varies vasili vassar veiled velvet venice venous verbal vernon verses versus vessel vested vetoed victim victor vienna viewed vilest violet violin virgin virile virtue viscid vision visits voiced voices volley volume voters voting voyage vulgar vyazma waggon waging wagons wagram wailed waited waiter waking walked walled wallet walnut wander waning wanted wanton warmed warmer warmly warmth warned warren warsaw washed wasted waters watery watson wattle waving weaken weaker wealth weapon weaver wedged weekly weighs weight wheels whence whilst whisky whites wholly wicked wicket widely widest widows wildly wilmot wilson winced window winged winked winter wintry wiping wisdom wisely wisest wished wishes within witted wizard wolves wonder wooded wooden woolen worded worked worker worlds worthy wostov wouldn wounds wretch wright wrists writer writes wrongs xxviii yankee yelled yellow yeomen yields yonder youths zakhar zenger zubova";
+
+        LEX.fr[5] = "table sable cable fable sabre sacre sucre cadre porte forte morte sorte carte tarte terre serre verre livre libre ligne vigne rouge bouge boule poule moule foule balle salle malle halle belle celle selle pomme gomme comme reste veste leste peste tente rente vente lente pause cause poche roche moche cache mange range danse panse route moute monde ronde fonde plage image usage sauge";
+        LEX.fr[6] = "maison raison saison poison porter poster pester tester tenter renter centre contre montre parler parole marche";
+        LEX.es[5] = "casas cosas copas ropas rosas mesas pesas misas musas lunas cunas gatos patos datos ratos pavos carta casta costa pasta pasto pisto listo lista pista pisa carro perro cerro barro barra barba banco barco campo campa lindo mundo norte corte corto cerca cerco fuego juego luego largo largo pardo pared";
+        LEX.es[6] = "camino camina cuenta cuento puerto puerta fuerte fuerza cambio cambia pueblo madera dinero ciudad tierra";
+        var SHRINK = { off: 0, slow: 0.25, fast: 0.5 };
+        var PRESETS = {
+          relaxed: { len: 3, timerOn: true, base: 15, shrink: "off" },
+          classic: { len: 4, timerOn: true, base: 10, shrink: "slow" },
+          blitz: { len: 4, timerOn: true, base: 6, shrink: "fast" },
+        };
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var store = {
+          get: function (k, d) {
+            try {
+              var v = localStorage.getItem("wordmaster." + k);
+              return v === null ? d : v;
+            } catch (e) {
+              return d;
+            }
+          },
+          set: function (k, v) {
+            try {
+              localStorage.setItem("wordmaster." + k, v);
+            } catch (e) {}
+          },
+        };
+
+        /* ---------- languages ---------- */
+        var LAT = "abcdefghijklmnopqrstuvwxyz";
+        var ARA = "ابتثجحخدذرزسشصضطظعغفقكلمنهويةى";
+        function mk(code, native, en, dir, alpha, kb, lex, demo) {
+          var L = {
+            code: code,
+            native: native,
+            en: en,
+            dir: dir,
+            alpha: alpha,
+            kb: kb,
+            demo: demo,
+            lists: {},
+            sets: {},
+          };
+          [3, 4, 5, 6].forEach(function (n) {
+            var arr = Array.isArray(lex[n])
+              ? lex[n]
+              : String(lex[n]).split(/\s+/);
+            var seen = new Set(),
+              out = [];
+            arr.forEach(function (w) {
+              if (!w || w.length !== n || seen.has(w)) return;
+              for (var i = 0; i < w.length; i++)
+                if (alpha.indexOf(w[i]) < 0) return;
+              seen.add(w);
+              out.push(w);
+            });
+            L.lists[n] = out;
+            L.sets[n] = seen;
+          });
+          return L;
+        }
+        var LANGS = {
+          en: mk(
+            "EN",
+            "English",
+            "English",
+            "ltr",
+            LAT,
+            ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
+            { 3: WORDS["3"], 4: WORDS["4"], 5: EN5, 6: EN6 },
+            [
+              ["cat", -1],
+              ["cut", 1],
+              ["cup", 2],
+            ],
+          ),
+          ar: mk(
+            "AR",
+            "العربية",
+            "Arabic",
+            "rtl",
+            ARA,
+            ["ضصثقفغعهخحج", "شسيبلاتنمكد", "ذرزوطظةى"],
+            LEX.ar,
+            [
+              ["بيت", -1],
+              ["بنت", 1],
+              ["بنك", 2],
+            ],
+          ),
+          fr: mk(
+            "FR",
+            "Français",
+            "French",
+            "ltr",
+            LAT,
+            ["azertyuiop", "qsdfghjklm", "wxcvbn"],
+            LEX.fr,
+            [
+              ["pas", -1],
+              ["pis", 1],
+              ["pie", 2],
+            ],
+          ),
+          es: mk(
+            "ES",
+            "Español",
+            "Spanish",
+            "ltr",
+            LAT,
+            ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
+            LEX.es,
+            [
+              ["sol", -1],
+              ["sal", 1],
+              ["mal", 0],
+            ],
+          ),
+        };
+        var LANG_IDS = ["en", "ar", "fr", "es"];
+
+        /* ---------- settings ---------- */
+        var cfg = {
+          mode: "duo",
+          lang: "en",
+          len: 4,
+          timerOn: true,
+          base: 10,
+          shrink: "slow",
+          n0: "Player 1",
+          n1: "Player 2",
+        };
+        try {
+          var saved = JSON.parse(store.get("cfg", "{}"));
+          for (var key in cfg)
+            if (saved && saved[key] !== undefined) cfg[key] = saved[key];
+        } catch (e) {}
+        if (cfg.mode !== "solo" && cfg.mode !== "duo") cfg.mode = "duo";
+        if (!LANGS[cfg.lang]) cfg.lang = "en";
+        if (![3, 4, 5, 6].includes(cfg.len)) cfg.len = 4;
+        if (cfg.len > 4 && LANGS[cfg.lang].lists[cfg.len].length < 10) cfg.len = 4;
+        cfg.base = [3, 6, 10, 15, 20, 30].reduce(function (a, b) {
+          return Math.abs(b - cfg.base) < Math.abs(a - cfg.base) ? b : a;
+        });
+        if (!(cfg.shrink in SHRINK)) cfg.shrink = "slow";
+        cfg.timerOn = !!cfg.timerOn;
+
+        function saveCfg() {
+          store.set("cfg", JSON.stringify(cfg));
+        }
+
+        var muted = false;
+        var masterVol = Math.min(1, Math.max(0, +store.get("masterVol", "100") / 100));
+        var sfxVol = Math.min(1, Math.max(0, +store.get("sfxVol", "100") / 100));
+        var masterBus = null;
+        function applyVolumes() {
+          if (masterBus) {
+            masterBus.gain.value = masterVol;
+            sfxBus.gain.value = sfxVol;
+          }
+        }
+        var series = { names: ["", ""], w: [0, 0], games: 0, lang: "" };
+        var g = null,
+          tiles = [],
+          actx = null,
+          toastTimer = 0;
+
+        /* Gentle generated music: no downloads or external audio files. */
+        var musicEnabled = store.get("music", "1") !== "0";
+        var musicVolume = Math.min(
+          1,
+          Math.max(0, (+store.get("musicVolume", "35") || 0) / 100),
+        );
+        var musicTimer = null,
+          musicStep = 0;
+        var pads = [
+          [146.83, 220, 293.66],
+          [116.54, 174.61, 233.08],
+          [174.61, 220, 261.63],
+          [130.81, 196, 329.63],
+        ];
+        var scale = [293.66, 349.23, 392, 440, 523.25, 587.33];
+        var phrase = [
+          3, -1, 2, -1, 1, -1, 0, -1, 1, -1, 2, -1, 3, -1, -1, -1, 4, -1, 3, -1,
+          2, -1, 1, -1, 2, -1, 1, -1, 0, -1, -1, -1,
+        ];
+        function musicNote(freq, duration, level, type) {
+          if (!actx || !musicEnabled || !musicVolume) return;
+          try {
+            var now = actx.currentTime,
+              osc = actx.createOscillator(),
+              gain = actx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(
+              Math.max(0.0002, level * musicVolume),
+              now + 0.08,
+            );
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(bus("music"));
+            osc.start(now);
+            osc.stop(now + duration + 0.04);
+          } catch (e) {}
+        }
+        function stopMusic() {
+          if (musicTimer !== null) {
+            clearInterval(musicTimer);
+            musicTimer = null;
+          }
+        }
+        function ensureAudio() {
+          try {
+            actx =
+              actx || new (window.AudioContext || window.webkitAudioContext)();
+            if (actx.state === "suspended") actx.resume();
+          } catch (e) {}
+        }
+        function updateMusic() {
+          stopMusic();
+          if (
+            !musicEnabled ||
+            document.hidden
+          )
+            return;
+          ensureAudio();
+          if (!actx) return;
+          function beat() {
+            var st = musicStep % 8,
+              bar = Math.floor(musicStep / 8) % pads.length,
+              pad = pads[bar],
+              m = phrase[musicStep % phrase.length];
+            musicStep++;
+            if (st === 0) {
+              pad.forEach(function (f) {
+                musicNote(f, 3.8, 0.028, "sine");
+              });
+            }
+            if (st === 0 || st === 4) musicNote(pad[0] / 2, 1.6, 0.05, "sine");
+            if (m >= 0) {
+              musicNote(scale[m], 0.9, 0.04, "sine");
+              musicNote(scale[m] * 2, 0.45, 0.012, "sine");
+            }
+          }
+          beat();
+          musicTimer = setInterval(beat, 430);
+        }
+        $("musicSw").setAttribute(
+          "aria-checked",
+          musicEnabled ? "true" : "false",
+        );
+        $("musicVolume").value = Math.round(musicVolume * 100);
+        $("musicVolume").style.setProperty(
+          "--pct",
+          $("musicVolume").value + "%",
+        );
+        $("musicVolumeValue").textContent = $("musicVolume").value + "%";
+        $("musicSw").addEventListener("click", function () {
+          musicEnabled = !musicEnabled;
+          store.set("music", musicEnabled ? "1" : "0");
+          this.setAttribute("aria-checked", musicEnabled ? "true" : "false");
+          updateMusic();
+        });
+        $("musicVolume").addEventListener("input", function () {
+          musicVolume = +this.value / 100;
+          this.style.setProperty("--pct", this.value + "%");
+          $("musicVolumeValue").textContent = this.value + "%";
+          store.set("musicVolume", this.value);
+        });
+
+        /* Settings dialog */
+        var settingsDialog = $("settingsDialog");
+        var settingsOpen = $("settingsOpen");
+        function closeSettings() {
+          settingsDialog.hidden = true;
+          settingsOpen.focus();
+        }
+        settingsOpen.addEventListener("click", function () {
+          settingsDialog.hidden = false;
+          $("settingsClose").focus();
+        });
+        $("settingsClose").addEventListener("click", closeSettings);
+        $("settingsBackdrop").addEventListener("click", closeSettings);
+        settingsDialog.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeSettings();
+          }
+          if (e.key === "Tab") {
+            var focusable = Array.from(
+              settingsDialog.querySelectorAll(
+                "button:not([disabled]),input:not([disabled])",
+              ),
+            ).filter(function (el) {
+              return el.offsetParent !== null;
+            });
+            if (!focusable.length) return;
+            var first = focusable[0],
+              last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        });
+
+        /* ---------- feedback ---------- */
+        var sfxBus = null,
+          musicBus = null;
+        function bus(kind) {
+          if (!actx) return null;
+          if (!sfxBus || sfxBus.context !== actx) {
+            masterBus = actx.createGain();
+            masterBus.connect(actx.destination);
+            sfxBus = actx.createGain();
+            sfxBus.connect(masterBus);
+            musicBus = actx.createGain();
+            musicBus.connect(masterBus);
+            applyVolumes();
+          }
+          return kind === "music" ? musicBus : sfxBus;
+        }
+        function tone(f, d, type, v, when) {
+          if (!actx || !sfxVol || !masterVol) return;
+          try {
+            var o = actx.createOscillator(),
+              gn = actx.createGain(),
+              t = actx.currentTime + (when || 0);
+            o.type = type || "sine";
+            o.frequency.value = f;
+            gn.gain.setValueAtTime(v || 0.07, t);
+            gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            o.connect(gn);
+            gn.connect(bus("sfx"));
+            o.start(t);
+            o.stop(t + d + 0.02);
+          } catch (e) {}
+        }
+        function buzz(p) {
+          if (sfxVol > 0 && masterVol > 0 && navigator.vibrate) {
+            try {
+              navigator.vibrate(p);
+            } catch (e) {}
+          }
+        }
+
+        /* ---------- words ---------- */
+        function neighbors(word, used, L) {
+          var set = L.sets[word.length],
+            out = [],
+            a = L.alpha;
+          for (var i = 0; i < word.length; i++) {
+            for (var k = 0; k < a.length; k++) {
+              var c = a[k];
+              if (c === word[i]) continue;
+              var w = word.slice(0, i) + c + word.slice(i + 1);
+              if (set.has(w) && !(used && used.has(w))) out.push(w);
+            }
+          }
+          return out;
+        }
+        function shuffle(a) {
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i];
+            a[i] = a[j];
+            a[j] = t;
+          }
+          return a;
+        }
+        function pickStart(len, used, L) {
+          var list = L.lists[len];
+          var pool = list.filter(function (w) {
+            return !used.has(w) && neighbors(w, used, L).length >= 3;
+          });
+          if (!pool.length)
+            pool = list.filter(function (w) {
+              return !used.has(w) && neighbors(w, used, L).length >= 1;
+            });
+          if (!pool.length)
+            pool = list.filter(function (w) {
+              return !used.has(w);
+            });
+          if (!pool.length) pool = list.slice();
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+        function iso(w) {
+          return "⁨" + w.toUpperCase() + "⁩";
+        }
+        function normKey(k, L) {
+          if (!k || k.length !== 1) return "";
+          var c = k;
+          if (L.dir === "rtl") {
+            var map = {
+              أ: "ا",
+              إ: "ا",
+              آ: "ا",
+              ٱ: "ا",
+              ک: "ك",
+              ی: "ي",
+              ئ: "ي",
+              ؤ: "و",
+            };
+            c = map[c] || c;
+            return L.alpha.indexOf(c) >= 0 ? c : "";
+          }
+          c = c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+          return /^[a-z]$/.test(c) ? c : "";
+        }
+        function show(id) {
+          ["menu", "game", "result"].forEach(function (s) {
+            $(s).hidden = s !== id;
+          });
+          updateMusic();
+        }
+
+        /* ---------- chips ---------- */
+        function chipEl(word, pos, color, dir) {
+          var s = document.createElement("span");
+          s.className = "chip";
+          s.dir = dir || "ltr";
+          if (color) s.style.setProperty("--pc", color);
+          for (var i = 0; i < word.length; i++) {
+            var ch = document.createElement("span");
+            ch.textContent = word[i];
+            if (i === pos) ch.className = "sw";
+            s.appendChild(ch);
+          }
+          return s;
+        }
+
+        /* ---------- menu ---------- */
+        function floorTime(base) {
+          return Math.min(base, Math.max(3, base * 0.4));
+        }
+        function bestKey() {
+          return (
+            "best." +
+            cfg.lang +
+            "." +
+            cfg.len +
+            "." +
+            cfg.base +
+            "." +
+            cfg.shrink
+          );
+        }
+        function getBest() {
+          return +store.get(bestKey(), "0") || 0;
+        }
+        function sameAs(p) {
+          return (
+            cfg.len === p.len &&
+            cfg.timerOn === p.timerOn &&
+            cfg.base === p.base &&
+            cfg.shrink === p.shrink
+          );
+        }
+
+        function paintDemo() {
+          var L = LANGS[cfg.lang],
+            box = $("demoChips");
+          box.innerHTML = "";
+          box.dir = L.dir;
+          L.demo.forEach(function (d, i) {
+            if (i > 0) {
+              var a = document.createElement("span");
+              a.className = "arr";
+              a.textContent = L.dir === "rtl" ? "←" : "→";
+              box.appendChild(a);
+            }
+            box.appendChild(
+              chipEl(d[0], d[1], i === 1 ? "var(--p1)" : "var(--p2)", L.dir),
+            );
+          });
+        }
+        function paintMenu() {
+          var solo = cfg.mode === "solo",
+            L = LANGS[cfg.lang];
+          $("menu").classList.toggle("solo", solo);
+          $("lab0").textContent = solo ? "Your name" : "Player 1";
+          $("langCode").textContent = L.code;
+          $("langName").textContent = L.native;
+          $("langSub").textContent = L.en + " · tap to change";
+          paintDemo();
+          document
+            .querySelectorAll('[data-key="len"] button')
+            .forEach(function (b) {
+              b.disabled = L.lists[+b.dataset.v].length < 10;
+              b.title = b.disabled
+                ? "Not available in this language yet"
+                : "";
+            });
+          document.querySelectorAll(".seg").forEach(function (seg) {
+            var k = seg.dataset.key;
+            seg.querySelectorAll("button").forEach(function (b) {
+              b.setAttribute(
+                "aria-checked",
+                String(cfg[k]) === b.dataset.v ? "true" : "false",
+              );
+            });
+          });
+          $("timerSw").setAttribute(
+            "aria-checked",
+            cfg.timerOn ? "true" : "false",
+          );
+          $("tpanel").classList.toggle("off", !cfg.timerOn);
+          $("tsub").textContent = cfg.timerOn
+            ? "Run out of time and you lose"
+            : "Relaxed play. End the game from the pause menu.";
+          var per = SHRINK[cfg.shrink],
+            fl = floorTime(cfg.base);
+          var round = solo ? "word" : "round";
+          $("preview").textContent =
+            per === 0
+              ? "Fixed " + cfg.base + "s on every turn."
+              : "Starts at " +
+                cfg.base +
+                "s, loses " +
+                per +
+                "s each " +
+                round +
+                ", never below " +
+                Math.round(fl * 10) / 10 +
+                "s.";
+          document.querySelectorAll("#presets button").forEach(function (b) {
+            b.setAttribute(
+              "aria-pressed",
+              sameAs(PRESETS[b.dataset.preset]) ? "true" : "false",
+            );
+          });
+          $("start").textContent = solo ? "Start run" : "Start duel";
+          var el = $("seriesLine");
+          if (solo) {
+            var b = cfg.timerOn ? getBest() : 0;
+            el.textContent = cfg.timerOn
+              ? b
+                ? "Your best on these settings: " + b + " words"
+                : "No best yet on these settings"
+              : "Scores are saved only when the timer is on";
+          } else if (series.games > 0 && series.w[0] + series.w[1] > 0) {
+            el.textContent =
+              "Series: " +
+              series.names[0] +
+              " " +
+              series.w[0] +
+              " – " +
+              series.w[1] +
+              " " +
+              series.names[1];
+          } else el.textContent = "";
+        }
+        document.querySelectorAll(".seg").forEach(function (seg) {
+          seg.addEventListener("click", function (e) {
+            var b = e.target.closest("button");
+            if (!b || !seg.contains(b)) return;
+            var k = seg.dataset.key;
+            cfg[k] = seg.dataset.num ? +b.dataset.v : b.dataset.v;
+            saveCfg();
+            paintMenu();
+          });
+        });
+        document.querySelectorAll("#presets button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var p = PRESETS[b.dataset.preset];
+            cfg.len = p.len;
+            cfg.timerOn = p.timerOn;
+            cfg.base = p.base;
+            cfg.shrink = p.shrink;
+            saveCfg();
+            paintMenu();
+          });
+        });
+        $("timerSw").addEventListener("click", function () {
+          cfg.timerOn = !cfg.timerOn;
+          saveCfg();
+          paintMenu();
+        });
+        $("name0").value = cfg.n0;
+        $("name1").value = cfg.n1;
+        $("name0").addEventListener("input", function () {
+          cfg.n0 = this.value;
+          saveCfg();
+        });
+        $("name1").addEventListener("input", function () {
+          cfg.n1 = this.value;
+          saveCfg();
+        });
+
+        /* ---------- language sheet ---------- */
+        function openLang() {
+          var list = $("langList");
+          list.innerHTML = "";
+          LANG_IDS.forEach(function (id) {
+            var L = LANGS[id],
+              on = id === cfg.lang;
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "litem";
+            b.setAttribute("role", "radio");
+            b.setAttribute("aria-checked", on ? "true" : "false");
+            var code = document.createElement("span");
+            code.className = "lcode";
+            code.textContent = L.code;
+            var nm = document.createElement("span");
+            nm.className = "lname";
+            var bn = document.createElement("b");
+            bn.textContent = L.native;
+            var sm = document.createElement("small");
+            sm.textContent =
+              L.en +
+              " · " +
+              Object.values(L.lists).reduce(function (total, words) {
+                return total + words.length;
+              }, 0) +
+              " words";
+            nm.appendChild(bn);
+            nm.appendChild(sm);
+            var ck = document.createElement("span");
+            ck.className = "lcheck";
+            ck.textContent = on ? "✓" : "";
+            b.appendChild(code);
+            b.appendChild(nm);
+            b.appendChild(ck);
+            b.addEventListener("click", function () {
+              cfg.lang = id;
+              if (cfg.len > 4 && LANGS[cfg.lang].lists[cfg.len].length < 10) cfg.len = 4;
+              saveCfg();
+              closeLang();
+              paintMenu();
+            });
+            list.appendChild(b);
+          });
+          $("langSheet").hidden = false;
+        }
+        function closeLang() {
+          $("langSheet").hidden = true;
+        }
+        $("langBtn").addEventListener("click", openLang);
+        $("sheetBg").addEventListener("click", closeLang);
+
+        /* ---------- board ---------- */
+        function buildTiles(n, dir) {
+          var board = $("board");
+          board.innerHTML = "";
+          board.dir = dir;
+          board.style.setProperty("--n", n);
+          tiles = [];
+          for (var i = 0; i < n; i++) {
+            (function (i) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "tile";
+              b.tabIndex = -1;
+              b.setAttribute("aria-label", "Letter " + (i + 1));
+              var l = document.createElement("span");
+              l.className = "l";
+              var x = document.createElement("span");
+              x.className = "idx";
+              x.textContent = String(i + 1);
+              b.appendChild(l);
+              b.appendChild(x);
+              b.addEventListener("pointerdown", function (e) {
+                e.preventDefault();
+                selectTile(i);
+              });
+              b.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  selectTile(i);
+                }
+              });
+              board.appendChild(b);
+              tiles.push(b);
+            })(i);
+          }
+        }
+        function setLetter(i, ch, animate) {
+          var t = tiles[i];
+          if (!t) return;
+          if (!animate) {
+            t.firstChild.textContent = ch;
+            return;
+          }
+          t.classList.remove("flip");
+          void t.offsetWidth;
+          t.classList.add("flip");
+          setTimeout(function () {
+            t.firstChild.textContent = ch;
+          }, 140);
+          setTimeout(function () {
+            t.classList.remove("flip");
+          }, 330);
+        }
+        function showWord(word, animate) {
+          for (var i = 0; i < tiles.length; i++) {
+            (function (i) {
+              if (animate)
+                setTimeout(function () {
+                  setLetter(i, word[i], true);
+                }, i * 70);
+              else setLetter(i, word[i], false);
+            })(i);
+          }
+        }
+        function clearWord() {
+          for (var i = 0; i < tiles.length; i++) setLetter(i, "", false);
+        }
+        function toast(msg) {
+          var el = $("toast");
+          el.textContent = msg;
+          el.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            el.classList.remove("show");
+          }, 1700);
+        }
+        function shakeTile(i) {
+          var t = tiles[i];
+          t.classList.remove("bad");
+          void t.offsetWidth;
+          t.classList.add("bad");
+          setTimeout(function () {
+            t.classList.remove("bad");
+          }, 340);
+        }
+
+        /* ---------- keyboard ---------- */
+        function buildKeyboard(L) {
+          var kb = $("kb");
+          kb.innerHTML = "";
+          L.kb.forEach(function (row) {
+            var r = document.createElement("div");
+            r.className = "krow" + (row.length > 10 ? " dense" : "");
+            row.split("").forEach(function (ch) {
+              var k = document.createElement("button");
+              k.type = "button";
+              k.className = "key";
+              k.tabIndex = -1;
+              k.textContent = ch;
+              k.setAttribute("aria-label", "Letter " + ch);
+              k.addEventListener("pointerdown", function (e) {
+                e.preventDefault();
+                pressLetter(ch);
+              });
+              r.appendChild(k);
+            });
+            kb.appendChild(r);
+          });
+        }
+
+        /* ---------- painting ---------- */
+        function fmt(ms) {
+          return (Math.max(0, ms) / 1000).toFixed(1);
+        }
+        function turnTime() {
+          if (!g.timer) return 0;
+          var r = g.solo ? g.moves : Math.floor(g.moves / 2);
+          return (
+            Math.max(floorTime(g.base), g.base - r * SHRINK[g.shrink]) * 1000
+          );
+        }
+        function paintPlayers() {
+          var solo = g.solo,
+            live = g.phase === "play" || g.phase === "pause";
+          $("players").classList.toggle("solo", solo);
+          $("card1").hidden = solo;
+          for (var p = 0; p < (solo ? 1 : 2); p++) {
+            $("n" + p).textContent = g.names[p];
+            $("w" + p).textContent = g.words[p];
+            var on = live && g.turn === p;
+            $("card" + p).classList.toggle("on", on);
+            $("s" + p).textContent = solo
+              ? g.best
+                ? "Best " + g.best
+                : "No best yet"
+              : on
+                ? "Your turn"
+                : "Waiting";
+          }
+          var col = solo
+            ? "var(--acc)"
+            : g.turn === 0
+              ? "var(--p1)"
+              : "var(--p2)";
+          $("game").style.setProperty("--turn", col);
+          var tail = " · " + g.len + " letters · " + g.L.code;
+          $("roundInfo").textContent = solo
+            ? "Word " + (g.moves + 1) + tail
+            : "Round " + (Math.floor(g.moves / 2) + 1) + tail;
+        }
+        function paintTime() {
+          var p = g.turn;
+          if (!g.timer) {
+            $("t" + p).textContent = "∞";
+            $("bar").style.transform = "scaleX(1)";
+            $("card" + p).classList.remove("low");
+            $("barWrap").classList.remove("low");
+            return;
+          }
+          var r = Math.max(0, g.remaining);
+          $("t" + p).textContent = fmt(r);
+          $("bar").style.transform =
+            "scaleX(" + Math.min(1, r / g.turnMs) + ")";
+          var low = r < 3000;
+          $("card" + p).classList.toggle("low", low);
+          $("barWrap").classList.toggle("low", low);
+        }
+        function paintIdle(p) {
+          $("t" + p).textContent = g.timer ? fmt(g.turnMs) : "∞";
+          $("card" + p).classList.remove("low");
+        }
+        function paintHint() {
+          var h = $("hint");
+          h.textContent = "";
+          if (!g.solo) {
+            var who = document.createElement("b");
+            who.textContent = g.names[g.turn];
+            h.appendChild(who);
+            h.appendChild(
+              document.createTextNode(
+                g.selected < 0
+                  ? ": tap a letter to change"
+                  : ": type the new letter for slot " + (g.selected + 1),
+              ),
+            );
+          } else {
+            h.appendChild(
+              document.createTextNode(
+                g.selected < 0
+                  ? "Tap a letter to change"
+                  : "Type the new letter for slot " + (g.selected + 1),
+              ),
+            );
+          }
+          $("kb").classList.toggle("idle", g.selected < 0);
+        }
+        function paintSel() {
+          tiles.forEach(function (t, i) {
+            t.classList.toggle("sel", i === g.selected);
+          });
+        }
+        function chipFor(e, big) {
+          var color =
+            e.by >= 0
+              ? g.solo
+                ? "var(--acc)"
+                : e.by === 0
+                  ? "var(--p1)"
+                  : "var(--p2)"
+              : null;
+          var s = chipEl(e.word, e.pos, color, g.L.dir);
+          if (e.by >= 0) s.dataset.p = g.solo ? "s" : String(e.by);
+          if (big) s.style.fontSize = "15px";
+          return s;
+        }
+        function renderChain() {
+          var c = $("chain");
+          c.innerHTML = "";
+          g.chain.forEach(function (e) {
+            c.appendChild(chipFor(e, false));
+          });
+          c.scrollLeft = c.scrollWidth;
+        }
+
+        /* ---------- game flow ---------- */
+        function startGame() {
+          var solo = cfg.mode === "solo",
+            L = LANGS[cfg.lang];
+          var names = [
+            (cfg.n0 || "").trim() || (solo ? "You" : "Player 1"),
+            (cfg.n1 || "").trim() || "Player 2",
+          ];
+          if (!solo && names[0].toLowerCase() === names[1].toLowerCase())
+            names[1] = names[1] + " 2";
+          if (
+            !solo &&
+            (series.names[0] !== names[0] ||
+              series.names[1] !== names[1] ||
+              series.lang !== cfg.lang)
+          ) {
+            series.names = names.slice();
+            series.w = [0, 0];
+            series.games = 0;
+            series.lang = cfg.lang;
+          }
+          try {
+            actx =
+              actx || new (window.AudioContext || window.webkitAudioContext)();
+            if (actx.state === "suspended") actx.resume();
+          } catch (e) {
+            actx = null;
+          }
+
+          var used = new Set(),
+            word = pickStart(cfg.len, used, L);
+          used.add(word);
+          g = {
+            solo: solo,
+            L: L,
+            len: cfg.len,
+            timer: cfg.timerOn,
+            base: cfg.base,
+            shrink: cfg.shrink,
+            names: names,
+            used: used,
+            word: word,
+            turn: solo ? 0 : series.games % 2,
+            words: [0, 0],
+            moves: 0,
+            chain: [{ word: word, by: -1, pos: -1 }],
+            phase: "count",
+            selected: -1,
+            best: solo && cfg.timerOn ? getBest() : 0,
+            remaining: 0,
+            turnMs: 0,
+            deadline: 0,
+            lastSec: 99,
+            raf: 0,
+            cd: 0,
+          };
+          if (!solo) series.games++;
+
+          buildTiles(g.len, L.dir);
+          clearWord();
+          buildKeyboard(L);
+          $("toast").classList.remove("show");
+          $("pauseOv").hidden = true;
+          $("pauseBtn").disabled = true;
+          g.turnMs = turnTime();
+          paintPlayers();
+          paintIdle(0);
+          if (!solo) paintIdle(1);
+          $("bar").style.transform = "scaleX(1)";
+          $("barWrap").classList.remove("low");
+          renderChain();
+          $("hint").textContent = "Get ready";
+          $("kb").classList.add("idle");
+          show("game");
+          updateMusic();
+          countdown();
+        }
+        function countdown() {
+          var ov = $("count"),
+            n = 3;
+          ov.hidden = false;
+          function step() {
+            if (!g || g.phase !== "count") return;
+            if (n > 0) {
+              ov.textContent = String(n);
+              tone(440, 0.12, "sine", 0.08);
+              buzz(8);
+              n--;
+              g.cd = setTimeout(step, 700);
+            } else {
+              ov.textContent = "Go";
+              tone(880, 0.2, "triangle", 0.09);
+              showWord(g.word, true);
+              g.cd = setTimeout(function () {
+                ov.hidden = true;
+                $("pauseBtn").disabled = false;
+                beginTurn();
+              }, 550);
+            }
+          }
+          step();
+        }
+        function beginTurn() {
+          var moves = neighbors(g.word, g.used, g.L),
+            rerolled = false;
+          var tries = 0;
+          while (!moves.length && tries++ < 60) {
+            toast("No moves left from " + iso(g.word) + ". New word.");
+            g.word = pickStart(g.len, g.used, g.L);
+            g.used.add(g.word);
+            g.chain.push({ word: g.word, by: -1, pos: -1 });
+            moves = neighbors(g.word, g.used, g.L);
+            rerolled = true;
+          }
+          if (!moves.length) {
+            endGame("nomoves");
+            return;
+          }
+          if (rerolled) {
+            showWord(g.word, true);
+            renderChain();
+          }
+          g.selected = -1;
+          paintSel();
+          g.turnMs = turnTime();
+          g.remaining = g.turnMs;
+          g.lastSec = 99;
+          g.phase = "play";
+          paintPlayers();
+          if (!g.solo) paintIdle(1 - g.turn);
+          paintTime();
+          paintHint();
+          cancelAnimationFrame(g.raf);
+          if (g.timer) {
+            g.deadline = performance.now() + g.turnMs;
+            g.raf = requestAnimationFrame(tick);
+          }
+        }
+        function tick() {
+          if (!g || g.phase !== "play" || !g.timer) return;
+          g.remaining = g.deadline - performance.now();
+          if (g.remaining <= 0) {
+            g.remaining = 0;
+            paintTime();
+            endGame("time");
+            return;
+          }
+          paintTime();
+          var sec = Math.ceil(g.remaining / 1000);
+          if (g.remaining < 3000 && sec !== g.lastSec) {
+            g.lastSec = sec;
+            tone(sec === 1 ? 700 : 520, 0.06, "square", 0.03);
+            buzz(6);
+          }
+          g.raf = requestAnimationFrame(tick);
+        }
+        function selectTile(i, force) {
+          if (!g || g.phase !== "play") return;
+          g.selected = !force && g.selected === i ? -1 : i;
+          paintSel();
+          paintHint();
+          buzz(5);
+        }
+        function pressLetter(ch) {
+          if (!g || g.phase !== "play") return;
+          if (g.selected < 0) {
+            toast("Tap a letter slot first");
+            tone(200, 0.08, "sawtooth", 0.04);
+            return;
+          }
+          var i = g.selected,
+            cur = g.word;
+          if (ch === cur[i]) {
+            toast("Pick a different letter");
+            shakeTile(i);
+            buzz([20, 30, 20]);
+            return;
+          }
+          var cand = cur.slice(0, i) + ch + cur.slice(i + 1);
+          if (!g.L.sets[g.len].has(cand)) {
+            toast(iso(cand) + " is not in the word list");
+            shakeTile(i);
+            tone(160, 0.18, "sawtooth", 0.05);
+            buzz([30, 40, 30]);
+            return;
+          }
+          if (g.used.has(cand)) {
+            toast(iso(cand) + " was already played");
+            shakeTile(i);
+            tone(160, 0.18, "sawtooth", 0.05);
+            buzz([30, 40, 30]);
+            return;
+          }
+          g.used.add(cand);
+          g.chain.push({ word: cand, by: g.turn, pos: i });
+          g.words[g.turn]++;
+          g.moves++;
+          g.word = cand;
+          setLetter(i, ch, true);
+          tone(660, 0.09, "triangle", 0.08);
+          tone(990, 0.12, "triangle", 0.07, 0.08);
+          buzz(15);
+          renderChain();
+          if (!g.solo) g.turn = 1 - g.turn;
+          beginTurn();
+        }
+
+        function pauseGame() {
+          if (!g || g.phase !== "play") return;
+          if (g.timer)
+            g.remaining = Math.max(0, g.deadline - performance.now());
+          g.phase = "pause";
+          cancelAnimationFrame(g.raf);
+          $("pauseOv").hidden = false;
+        }
+        function resumeGame() {
+          if (!g || g.phase !== "pause") return;
+          g.phase = "play";
+          $("pauseOv").hidden = true;
+          updateMusic();
+          if (g.timer) {
+            g.deadline = performance.now() + g.remaining;
+            g.raf = requestAnimationFrame(tick);
+          }
+          paintPlayers();
+        }
+        function quitToMenu() {
+          if (g) {
+            clearTimeout(g.cd);
+            cancelAnimationFrame(g.raf);
+            g.phase = "idle";
+          }
+          $("pauseOv").hidden = true;
+          $("count").hidden = true;
+          paintMenu();
+          show("menu");
+        }
+
+        function endGame(reason) {
+          clearTimeout(g.cd);
+          g.phase = "over";
+          cancelAnimationFrame(g.raf);
+          $("pauseOv").hidden = true;
+          var miss = shuffle(neighbors(g.word, g.used, g.L)).slice(0, 3);
+          var title = $("resTitle"),
+            why = $("resWhy"),
+            stats = $("resStats");
+          why.textContent = "";
+          stats.innerHTML = "";
+          var wb = document.createElement("b");
+          wb.textContent = g.word.toUpperCase();
+          wb.dir = "auto";
+
+          function statCard(label, value, win, color) {
+            var s = document.createElement("div");
+            s.className = "stat" + (win ? " win" : "");
+            s.style.setProperty("--pc", color);
+            var who = document.createElement("div");
+            who.className = "who";
+            var d = document.createElement("i");
+            d.className = "dot";
+            var nm = document.createElement("span");
+            nm.textContent = label;
+            who.appendChild(d);
+            who.appendChild(nm);
+            var n = document.createElement("div");
+            n.className = "n";
+            n.textContent = String(value);
+            var u = document.createElement("div");
+            u.className = "u";
+            u.textContent = "words made";
+            s.appendChild(who);
+            s.appendChild(n);
+            s.appendChild(u);
+            stats.appendChild(s);
+          }
+
+          if (g.solo) {
+            var score = g.words[0],
+              isBest = false,
+              prev = g.best;
+            if (g.timer && score > prev) {
+              store.set(bestKey(), String(score));
+              isBest = true;
+            }
+            $("resEyebrow").textContent =
+              reason === "quit" ? "Run ended" : "Time is up";
+            title.textContent = isBest
+              ? "New best!"
+              : score + " word" + (score === 1 ? "" : "s");
+            title.style.color = isBest ? "var(--acc)" : "var(--fg)";
+            why.appendChild(
+              document.createTextNode(
+                reason === "quit" ? "You stopped on " : "Time ran out on ",
+              ),
+            );
+            why.appendChild(wb);
+            why.appendChild(document.createTextNode("."));
+            statCard(g.names[0], score, isBest, "var(--acc)");
+            var b = document.createElement("div");
+            b.className = "stat";
+            b.style.setProperty("--pc", "var(--muted)");
+            var bl = document.createElement("div");
+            bl.className = "who";
+            var bs = document.createElement("span");
+            bs.textContent = "Best";
+            bl.appendChild(bs);
+            var bn = document.createElement("div");
+            bn.className = "n";
+            bn.textContent = g.timer ? String(Math.max(prev, score)) : "–";
+            var bu = document.createElement("div");
+            bu.className = "u";
+            bu.textContent = g.timer ? "on these settings" : "timer was off";
+            b.appendChild(bl);
+            b.appendChild(bn);
+            b.appendChild(bu);
+            stats.appendChild(b);
+            $("resSeries").textContent = "";
+            tone(isBest ? 660 : 392, 0.18, "triangle", 0.08);
+            tone(isBest ? 880 : 294, 0.2, "triangle", 0.08, 0.18);
+          } else {
+            var loser = g.turn,
+              winner = 1 - loser;
+            series.w[winner]++;
+            $("resEyebrow").textContent =
+              reason === "quit" ? "Game over" : "Time is up";
+            title.textContent = g.names[winner] + " wins";
+            title.style.color = winner === 0 ? "var(--p1)" : "var(--p2)";
+            why.appendChild(
+              document.createTextNode(
+                g.names[loser] +
+                  (reason === "quit" ? " gave up on " : " ran out of time on "),
+              ),
+            );
+            why.appendChild(wb);
+            why.appendChild(document.createTextNode("."));
+            for (var p = 0; p < 2; p++)
+              statCard(
+                g.names[p],
+                g.words[p],
+                p === winner,
+                p === 0 ? "var(--p1)" : "var(--p2)",
+              );
+            $("resSeries").textContent =
+              "Series: " +
+              series.names[0] +
+              " " +
+              series.w[0] +
+              " – " +
+              series.w[1] +
+              " " +
+              series.names[1];
+            tone(392, 0.18, "triangle", 0.08);
+            tone(294, 0.18, "triangle", 0.08, 0.18);
+            tone(196, 0.35, "triangle", 0.09, 0.36);
+          }
+          buzz([60, 50, 60]);
+
+          var mb = $("resMissBlock"),
+            mw = $("resMiss");
+          mw.innerHTML = "";
+          mb.hidden = !miss.length;
+          miss.forEach(function (w) {
+            mw.appendChild(chipEl(w, -1, null, g.L.dir));
+          });
+          var rc = $("resChain");
+          rc.innerHTML = "";
+          g.chain.forEach(function (e) {
+            rc.appendChild(chipFor(e, true));
+          });
+          $("rematchBtn").textContent = g.solo ? "Play again" : "Rematch";
+          show("result");
+          $("result").querySelector(".scroll").scrollTop = 0;
+        }
+
+        /* ---------- events ---------- */
+        $("start").addEventListener("click", startGame);
+        $("rematchBtn").addEventListener("click", startGame);
+        $("menuBtn").addEventListener("click", function () {
+          paintMenu();
+          show("menu");
+        });
+        $("pauseBtn").addEventListener("click", pauseGame);
+        $("resumeBtn").addEventListener("click", resumeGame);
+        $("giveBtn").addEventListener("click", function () {
+          if (g && g.phase === "pause") endGame("quit");
+        });
+        $("quitBtn").addEventListener("click", quitToMenu);
+
+        var ICON_ON =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>';
+        var ICON_OFF =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+        function paintSound() {
+          var off = masterVol === 0,
+            b = $("soundBtn");
+          b.innerHTML = off ? ICON_OFF : ICON_ON;
+          b.setAttribute("aria-expanded", $("mixPop").hidden ? "false" : "true");
+          b.setAttribute("aria-label", "Sound settings");
+        }
+        var MIX = [
+          ["General sound", "master"],
+          ["Background music", "music"],
+          ["Game sounds", "sfx"],
+        ];
+        function mixGet(k) {
+          return Math.round(
+            (k === "master" ? masterVol : k === "music" ? musicVolume : sfxVol) *
+              100,
+          );
+        }
+        function mixSync() {
+          document.querySelectorAll(".mixer input").forEach(function (r) {
+            var v = mixGet(r.dataset.k);
+            r.value = v;
+            r.style.setProperty("--pct", v + "%");
+            r.parentNode.querySelector("output").textContent = v + "%";
+          });
+          paintSound();
+        }
+        function mixerEl() {
+          var w = document.createElement("div");
+          w.className = "mixer";
+          MIX.forEach(function (m) {
+            var row = document.createElement("div");
+            row.className = "mrow";
+            var head = document.createElement("div");
+            head.className = "slider-head";
+            var lab = document.createElement("span");
+            lab.className = "eyebrow";
+            lab.textContent = m[0];
+            var out = document.createElement("output");
+            head.appendChild(lab);
+            head.appendChild(out);
+            var r = document.createElement("input");
+            r.type = "range";
+            r.min = 0;
+            r.max = 100;
+            r.step = 1;
+            r.dataset.k = m[1];
+            r.setAttribute("aria-label", m[0]);
+            r.addEventListener("input", function () {
+              var v = +r.value / 100;
+              if (m[1] === "master") {
+                masterVol = v;
+                store.set("masterVol", r.value);
+              } else if (m[1] === "sfx") {
+                sfxVol = v;
+                store.set("sfxVol", r.value);
+              } else {
+                $("musicVolume").value = r.value;
+                $("musicVolume").dispatchEvent(new Event("input"));
+              }
+              ensureAudio();
+              bus("sfx");
+              applyVolumes();
+              mixSync();
+            });
+            r.addEventListener("change", function () {
+              if (m[1] === "sfx") tone(660, 0.09, "sine", 0.08);
+            });
+            row.appendChild(head);
+            row.appendChild(r);
+            w.appendChild(row);
+          });
+          return w;
+        }
+        var mp = document.createElement("div");
+        mp.className = "panel";
+        var ey = document.createElement("p");
+        ey.className = "eyebrow";
+        ey.textContent = "Sound";
+        mp.appendChild(ey);
+        mp.appendChild(mixerEl());
+        var mpanel = document.querySelector(".music-panel");
+        mpanel.parentNode.insertBefore(mp, mpanel);
+        var pop = document.createElement("div");
+        pop.id = "mixPop";
+        pop.hidden = true;
+        pop.appendChild(mixerEl());
+        $("game").appendChild(pop);
+        $("soundBtn").addEventListener("click", function (e) {
+          e.stopPropagation();
+          pop.hidden = !pop.hidden;
+          paintSound();
+        });
+        document.addEventListener("pointerdown", function (e) {
+          if (!pop.hidden && !pop.contains(e.target) && e.target !== $("soundBtn") && !$("soundBtn").contains(e.target)) {
+            pop.hidden = true;
+            paintSound();
+          }
+        });
+        mixSync();
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) pauseGame();
+          updateMusic();
+        });
+        ["pointerdown", "touchend", "keydown", "click"].forEach(function (ev) {
+          document.addEventListener(
+            ev,
+            function () {
+              if (!actx || actx.state !== "running" || musicTimer === null)
+                updateMusic();
+            },
+            { passive: true },
+          );
+        });
+        updateMusic();
+        window.addEventListener("blur", function () {
+          pauseGame();
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (!$("langSheet").hidden) {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              closeLang();
+            }
+            return;
+          }
+          if (
+            e.key === "Enter" &&
+            document.activeElement &&
+            document.activeElement.tagName === "INPUT" &&
+            !$("menu").hidden
+          ) {
+            document.activeElement.blur();
+            startGame();
+            return;
+          }
+          if (!g || g.phase !== "play" || $("game").hidden) return;
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = e.key;
+          if (/^[1-9]$/.test(k)) {
+            if (+k <= g.len) {
+              e.preventDefault();
+              selectTile(+k - 1, true);
+            }
+          } else if (k === "ArrowLeft" || k === "ArrowRight") {
+            e.preventDefault();
+            var d = (k === "ArrowLeft" ? -1 : 1) * (g.L.dir === "rtl" ? -1 : 1);
+            var n =
+              g.selected < 0
+                ? d < 0
+                  ? g.len - 1
+                  : 0
+                : (g.selected + d + g.len) % g.len;
+            selectTile(n, true);
+          } else if (k === "Backspace" || k === "Escape") {
+            e.preventDefault();
+            g.selected = -1;
+            paintSel();
+            paintHint();
+          } else {
+            var c = normKey(k, g.L);
+            if (c) {
+              e.preventDefault();
+              pressLetter(c);
+            }
+          }
+        });
+
+        paintMenu();
+      })();
+    </script>
+  </body>
+</html>
